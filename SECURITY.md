@@ -52,8 +52,9 @@
 - [x] 线上 Worker 的 D1 绑定名为 `DB`，四张业务表已存在；已用生产接口验证注册、登录态和登出。
 - [x] `SIGNUP_INVITE_CODE` 已用 `wrangler secret put` 配置，未写入任何提交文件；邀请码由管理员另行保存。
 - [x] `config.js` 的 `apiBase` 已填实际 Workers 地址 `https://nexus-api.agent-nxs.workers.dev`。
+- [x] 已用 Chrome 移动端视口对线上 GitHub Pages 实测卡片加载、注册、DeepSeek 无 Key 提示、输入恢复和登出；临时账号已删除。
 - [ ] `DEEPSEEK_API_KEY` 尚未配置；这是目前唯一的上线阻塞。配置后真实 DeepSeek 调用才会启用。
 - [ ] 配置 Key 后，用普通用户账号验证“点击 DeepSeek 卡片 → 收到真实回复”。
 - [ ] 配置 Key 后，验证额度耗尽后的提示与输入恢复。
 - [ ] 手机 Safari/PWA 首次打开后刷新一次，确认 Service Worker 缓存已更新到新版本。
-- [ ] 确认 GitHub 仓库没有 `.dev.vars`、真实 Key、真实邀请码或 `node_modules`。
+- [x] 已核对 GitHub 远端只有预期源码与文档，没有 `.dev.vars`、真实 Key、真实邀请码、`.wrangler` 或 `node_modules`；发布包扫描也未包含邀请码。

@@ -103,7 +103,8 @@ pnpm exec wrangler deploy
 - **自动化测试**：`worker/test/worker.test.mjs` 共 16 项通过，覆盖密码/会话哈希、邀请码、限流、上游失败退款、密钥不泄露和配额。
 - **本地真实运行时**：在 `workerd + D1` 上完成 HTTP 联调，注册、登录、CORS、DeepSeek Mock 调用、用量回写、配额拦截和登出都通过。
 - **前端静态检查**：4 段内联脚本语法无误、无重复 id、无内联事件属性、CSP 存在、Three.js 本地文件可定义 `THREE`（r158）。
-- **尚未完成**：真实 DeepSeek API 尚未用真实 Key 调用（目前没有 Key）；手机 Safari/PWA 的实际体验还需你在手机上验收。
+- **线上手机端浏览器验收**：用 Chrome 移动端视口（390×844、触摸模拟）对 GitHub Pages 实测通过：卡片与 Three.js 正常加载、Service Worker `ai-office-v7` 生效、空输入点卡片打开面板并聚焦、有文字点卡片触发登录、邀请码注册成功、注册后的 DeepSeek 请求到达 Worker 并收到未配置 Key 的 503 提示、输入恢复、退出登录撤销会话并清除本地令牌；临时测试账号已删除。
+- **尚未完成**：`DEEPSEEK_API_KEY` 尚未配置，真实 DeepSeek 回复还无法产生；iPhone 实机 Safari/PWA 还需你验收。移动端视口自动化测试不能完全替代实机测试。
 
 ## 已知限制
 
