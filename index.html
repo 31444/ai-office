@@ -20,7 +20,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .topbar{position:absolute;top:10px;left:10px;right:10px;z-index:50;display:flex;gap:6px;align-items:center;pointer-events:none}
 .topbar>*{pointer-events:auto}
 .left-group{display:inline-flex;align-items:center;gap:6px;margin-right:auto}
-.user-chip{display:inline-flex;align-items:center;gap:6px;height:26px}
+.user-chip{display:inline-flex;align-items:center;gap:6px;height:26px;cursor:pointer}
 .user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6aa8ff,#1f6feb);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
 .user-name{font-size:12px;font-weight:700;color:#1f4fa8;line-height:26px}
 .pill{height:26px;line-height:26px;padding:0 10px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid rgba(31,79,168,.16);background:rgba(255,255,255,.92);color:#1f4fa8;display:inline-flex;align-items:center;justify-content:center;transition:background .22s ease,color .22s ease,border-color .22s ease,transform .12s ease,box-shadow .22s ease}
@@ -40,12 +40,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
   display:flex;flex-direction:column;gap:2px;
   transition:transform .12s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
 }
-.member:active{
-  transform:scale(.94);
-  border-color:#1f6feb;
-  background:#f2f8ff;
-  box-shadow:0 4px 12px rgba(31,111,235,.18);
-}
+.member:active{transform:scale(.94);border-color:#1f6feb;background:#f2f8ff;box-shadow:0 4px 12px rgba(31,111,235,.18)}
 .member.selected{border-color:#1f6feb;background:#f2f8ff}
 .m-top{display:flex;align-items:center;gap:5px;min-width:0}
 .avatar{width:18px;height:18px;border-radius:5px;flex-shrink:0;overflow:hidden;display:grid;place-items:center;background:#dbe6f8;color:#1f4fa8;font-size:9px;font-weight:800}
@@ -65,20 +60,24 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .dispatch{padding:6px 12px 10px;background:rgba(255,255,255,.7);border-top:1px solid rgba(31,79,168,.08)}
 .quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
-.quick button{flex:0 0 auto;border:1px solid rgba(31,79,168,.16);background:rgba(238,246,255,.95);color:#1f4fa8;border-radius:999px;padding:5px 10px;font-size:10px}
+.quick button{flex:0 0 auto;border:1px solid rgba(31,79,168,.16);background:rgba(238,246,255,.95);color:#1f4fa8;border-radius:999px;padding:5px 10px;font-size:10px;transition:transform .12s ease,background .18s ease}
+.quick button:active{transform:scale(.94);background:#dbe9ff}
 
 .input-row{display:flex;align-items:center;gap:6px}
 .input-row input{
   flex:1;border:1px solid rgba(31,79,168,.18);border-radius:999px;
   padding:10px 14px;font-size:15px;outline:none;background:#fff;
   -webkit-appearance:none;min-width:0;color:#1b2b45;
+  transition:border-color .18s ease,box-shadow .18s ease;
 }
+.input-row input:focus{border-color:#1f6feb;box-shadow:0 0 0 3px rgba(31,111,235,.12)}
 .icon-btn{
   width:38px;height:38px;border-radius:50%;
   border:1px solid rgba(31,79,168,.16);
   background:#fff;color:#1f6feb;
   display:grid;place-items:center;flex-shrink:0;padding:0;
   font-size:18px;line-height:1;
+  transition:transform .12s ease,background .18s ease,color .18s ease;
 }
 .icon-btn:active{transform:scale(.94);background:#eef4ff}
 .icon-btn.recording{background:#1f6feb;color:#fff;transform:scale(1.06)}
@@ -87,29 +86,92 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
   border:none;background:#1f6feb;color:#fff;
   display:grid;place-items:center;flex-shrink:0;padding:0;
   font-size:18px;line-height:1;
+  transition:transform .12s ease,background .18s ease;
 }
 .send-btn:active{transform:scale(.94);background:#1760d0}
 .icon-btn svg,.send-btn svg{width:18px;height:18px;display:block}
 
 .attach-bar{display:none;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 .attach-bar.show{display:flex}
-.attach-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(238,246,255,.95);border:1px solid rgba(31,79,168,.16);border-radius:999px;padding:3px 8px;font-size:10px;color:#1f4fa8}
+.attach-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(238,246,255,.95);border:1px solid rgba(31,79,168,.16);border-radius:999px;padding:3px 8px;font-size:10px;color:#1f4fa8;animation:chipIn .18s ease}
+@keyframes chipIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 .attach-chip button{border:none;background:transparent;color:#1f4fa8;font-weight:800;padding:0 2px}
 
 .toast{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%) translateY(16px);background:rgba(31,79,168,.92);color:#fff;padding:8px 14px;border-radius:999px;font-size:11px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
 .log-modal{position:fixed;top:calc(env(safe-area-inset-top) + 52px);left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid rgba(31,79,168,.14);border-radius:16px;z-index:120;display:none;flex-direction:column;overflow:hidden}
 .log-modal.show{display:flex}
 .log-modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(31,79,168,.08);font-size:12px;font-weight:800;color:#1f4fa8}
 .log-modal-close{width:26px;height:26px;border-radius:50%;background:rgba(31,111,235,.1);border:none;color:#1f6feb;font-size:14px;font-weight:800}
 .log-modal-body{flex:1;overflow-y:auto;padding:12px 14px;font-size:12px;line-height:1.7;color:#334866;white-space:pre-wrap}
+
+/* 账户浮层 */
+.account-pop{
+  position:fixed;
+  top:calc(env(safe-area-inset-top) + 44px);
+  left:10px;
+  width:230px;
+  background:rgba(255,255,255,.98);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(31,79,168,.14);
+  border-radius:16px;
+  box-shadow:0 12px 36px rgba(31,79,168,.18);
+  z-index:130;
+  display:block;
+  overflow:hidden;
+  transform-origin:top left;
+  transform:scale(.92);
+  opacity:0;
+  pointer-events:none;
+  transition:transform .18s ease,opacity .18s ease;
+}
+.account-pop.show{transform:scale(1);opacity:1;pointer-events:auto}
+.account-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(31,79,168,.08)}
+.account-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#6aa8ff,#1f6feb);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
+.account-info b{display:block;font-size:13px;color:#1b2b45}
+.account-info span{font-size:11px;color:#5f7392}
+
+/* 菜单项 + 跟随展开内容 */
+.account-menu{padding:6px 0}
+.account-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;font-size:12px;color:#1b2b45;cursor:pointer;
+  transition:background .18s ease;
+}
+.account-row:active{background:#eef4ff}
+.account-row .a-icon{width:20px;text-align:center;color:#1f6feb}
+.account-row .a-arrow{margin-left:auto;color:#9db6dd;transition:transform .2s ease}
+.account-row.open .a-arrow{transform:rotate(90deg)}
+
+.account-sub{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .26s ease;
+  padding:0 14px;
+}
+.account-sub.open{padding-bottom:10px}
+
+.balance-box{padding:2px 0 8px;font-size:12px;color:#334866;line-height:1.7}
+.balance-box b{font-size:18px;color:#1f6feb}
+
+.set-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#1b2b45;padding:6px 0}
+.switch{position:relative;width:44px;height:24px;border-radius:999px;background:#cfd9e8;transition:background .2s;flex-shrink:0}
+.switch.on{background:#1f6feb}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.switch.on::after{transform:translateX(20px)}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
     <div class="topbar">
-      <span class="left-group"><span class="user-chip"><span class="user-avatar">野</span><span class="user-name">小野</span></span></span>
+      <span class="left-group">
+        <span class="user-chip" id="userChip">
+          <span class="user-avatar">野</span>
+          <span class="user-name">小野</span>
+        </span>
+      </span>
       <div class="pill active" id="btnTopView">全景</div>
       <div class="pill" id="btnInspect">巡查</div>
     </div>
@@ -158,6 +220,53 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
     </div>
   </div>
 </div>
+
+<!-- 账户浮层：子内容在对应菜单项下方展开 -->
+<div class="account-pop" id="accountPop">
+  <div class="account-head">
+    <div class="account-avatar">野</div>
+    <div class="account-info">
+      <b>小野</b>
+      <span>Nexus 用户</span>
+    </div>
+  </div>
+  <div class="account-menu">
+
+    <div class="account-row" id="rowProfile">
+      <span class="a-icon">◉</span>个人资料<span class="a-arrow">›</span>
+    </div>
+    <div class="account-sub" id="subProfile">
+      <div class="balance-box">
+        昵称：小野<br>
+        账号：demo@nexus.ai<br>
+        角色：队长
+      </div>
+    </div>
+
+    <div class="account-row" id="rowSettings">
+      <span class="a-icon">⚙</span>设置<span class="a-arrow">›</span>
+    </div>
+    <div class="account-sub" id="subSettings">
+      <div class="set-row">
+        <span>大厅音乐</span>
+        <div class="switch" id="musicSwitch"></div>
+      </div>
+    </div>
+
+    <div class="account-row" id="rowBalance">
+      <span class="a-icon">◈</span>余额<span class="a-arrow">›</span>
+    </div>
+    <div class="account-sub" id="subBalance">
+      <div class="balance-box">
+        当前余额<br>
+        <b>¥ 128.00</b><br>
+        <span>仅用于演示</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <div class="log-modal" id="logModal">
   <div class="log-modal-head"><span>运行日志</span><button class="log-modal-close" id="logModalClose">×</button></div>
   <div class="log-modal-body" id="logModalBody"></div>
@@ -473,7 +582,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     e.target.value='';
   };
 
-  /* ===== 语音输入：长按识别，不支持时引导键盘麦克风 ===== */
+  /* 语音 */
   var voiceBtn=document.getElementById('voiceBtn');
   var recognition=null;
   var voiceSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
@@ -486,10 +595,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   }
 
   function startVoice(){
-    if(!voiceSupported){
-      guideKeyboardMic();
-      return;
-    }
+    if(!voiceSupported){guideKeyboardMic();return;}
     if(recognition)return;
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     recognition=new SR();
@@ -499,91 +605,47 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     recognition.maxAlternatives=1;
     recognition.onresult=function(ev){
       var text='';
-      for(var i=ev.resultIndex;i<ev.results.length;i++){
-        text+=ev.results[i][0].transcript;
-      }
-      if(text){
-        var input=document.getElementById('taskInput');
-        input.value=text;
-      }
+      for(var i=ev.resultIndex;i<ev.results.length;i++){text+=ev.results[i][0].transcript;}
+      if(text){document.getElementById('taskInput').value=text;}
     };
     recognition.onerror=function(){
       toast('语音识别失败，可用键盘麦克风');
-      recording=false;
-      voiceBtn.classList.remove('recording');
-      recognition=null;
+      recording=false;voiceBtn.classList.remove('recording');recognition=null;
     };
     recognition.onend=function(){
-      recording=false;
-      voiceBtn.classList.remove('recording');
-      recognition=null;
+      recording=false;voiceBtn.classList.remove('recording');recognition=null;
     };
-    try{
-      recognition.start();
-      recording=true;
-      voiceBtn.classList.add('recording');
-      toast('正在听…松开发送');
-    }catch(e){
-      guideKeyboardMic();
-    }
+    try{recognition.start();recording=true;voiceBtn.classList.add('recording');toast('正在听…松开发送');}
+    catch(e){guideKeyboardMic();}
   }
-
   function stopVoice(){
-    if(recognition){
-      try{recognition.stop();}catch(e){}
-    }
-    recording=false;
-    voiceBtn.classList.remove('recording');
+    if(recognition){try{recognition.stop();}catch(e){}}
+    recording=false;voiceBtn.classList.remove('recording');
   }
-
   function onVoicePressStart(){
     longPressFired=false;
-    pressTimer=setTimeout(function(){
-      longPressFired=true;
-      startVoice();
-    },260);
+    pressTimer=setTimeout(function(){longPressFired=true;startVoice();},260);
   }
   function onVoicePressEnd(){
     clearTimeout(pressTimer);
-    if(longPressFired){
-      stopVoice();
-    }else{
-      guideKeyboardMic();
-    }
+    if(longPressFired)stopVoice();else guideKeyboardMic();
   }
-
-  voiceBtn.addEventListener('touchstart',function(e){
-    e.preventDefault();
-    onVoicePressStart();
-  },{passive:false});
-  voiceBtn.addEventListener('touchend',function(e){
-    e.preventDefault();
-    onVoicePressEnd();
-  },{passive:false});
-  voiceBtn.addEventListener('touchcancel',function(){
-    clearTimeout(pressTimer);
-    if(recording)stopVoice();
-  });
+  voiceBtn.addEventListener('touchstart',function(e){e.preventDefault();onVoicePressStart();},{passive:false});
+  voiceBtn.addEventListener('touchend',function(e){e.preventDefault();onVoicePressEnd();},{passive:false});
+  voiceBtn.addEventListener('touchcancel',function(){clearTimeout(pressTimer);if(recording)stopVoice();});
   voiceBtn.addEventListener('mousedown',onVoicePressStart);
   voiceBtn.addEventListener('mouseup',onVoicePressEnd);
-  voiceBtn.addEventListener('mouseleave',function(){
-    clearTimeout(pressTimer);
-    if(recording)stopVoice();
-  });
+  voiceBtn.addEventListener('mouseleave',function(){clearTimeout(pressTimer);if(recording)stopVoice();});
 
   document.getElementById('sendBtn').onclick=function(){
     var i=document.getElementById('taskInput'),v=i.value.trim();
     if(!v&&!S.attachments.length)return toast('先输入任务或上传文件');
     var full=v;
     if(S.attachments.length){
-      full+='\n\n附件：\n'+S.attachments.map(function(f){
-        return '- '+f.name+(f.text?'\n'+f.text:'');
-      }).join('\n');
+      full+='\n\n附件：\n'+S.attachments.map(function(f){return '- '+f.name+(f.text?'\n'+f.text:'');}).join('\n');
     }
     route(full);
-    i.value='';
-    S.attachments=[];
-    renderAttachments();
+    i.value='';S.attachments=[];renderAttachments();
   };
   document.getElementById('taskInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('sendBtn').click();});
 
@@ -650,6 +712,111 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
       if(s.timer<=0){s.state='move';s.timer=2+Math.random()*2;pickTarget(s);}
     }
   }
+
+  /* ===== 账户菜单：子内容在行下方动画展开 ===== */
+  var accountPop=document.getElementById('accountPop');
+  var rows={
+    profile:{row:document.getElementById('rowProfile'),sub:document.getElementById('subProfile')},
+    settings:{row:document.getElementById('rowSettings'),sub:document.getElementById('subSettings')},
+    balance:{row:document.getElementById('rowBalance'),sub:document.getElementById('subBalance')}
+  };
+  var currentOpen=null;
+
+  function toggleAccountSection(key){
+    var item=rows[key];
+    var isOpen=currentOpen===key;
+    // 关闭其他
+    Object.keys(rows).forEach(function(k){
+      rows[k].row.classList.remove('open');
+      rows[k].sub.classList.remove('open');
+      rows[k].sub.style.maxHeight='0px';
+    });
+    if(!isOpen){
+      item.row.classList.add('open');
+      item.sub.classList.add('open');
+      item.sub.style.maxHeight=item.sub.scrollHeight+'px';
+      currentOpen=key;
+    }else{
+      currentOpen=null;
+    }
+  }
+
+  rows.profile.row.onclick=function(){toggleAccountSection('profile');};
+  rows.settings.row.onclick=function(){toggleAccountSection('settings');};
+  rows.balance.row.onclick=function(){toggleAccountSection('balance');};
+
+  document.getElementById('userChip').onclick=function(e){
+    e.stopPropagation();
+    accountPop.classList.toggle('show');
+    if(!accountPop.classList.contains('show')){
+      currentOpen=null;
+      Object.keys(rows).forEach(function(k){
+        rows[k].row.classList.remove('open');
+        rows[k].sub.classList.remove('open');
+        rows[k].sub.style.maxHeight='0px';
+      });
+    }
+  };
+  document.addEventListener('click',function(e){
+    if(!accountPop.contains(e.target))accountPop.classList.remove('show');
+  });
+
+  /* 大厅音乐：Web Audio 合成悠闲慢节奏 ambient pad，循环 */
+  var audioCtx=null,musicGain=null,musicNodes=[],musicOn=false;
+  function startLobbyMusic(){
+    if(musicOn)return;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){toast('当前浏览器不支持音频');return;}
+    if(!audioCtx)audioCtx=new AC();
+    audioCtx.resume();
+
+    musicGain=audioCtx.createGain();
+    musicGain.gain.value=0.0;
+    musicGain.connect(audioCtx.destination);
+    musicGain.gain.linearRampToValueAtTime(0.12,audioCtx.currentTime+2.5);
+
+    var notes=[130.81,196.00,261.63,329.63,392.00];
+    musicNodes=[];
+    notes.forEach(function(freq,idx){
+      var osc=audioCtx.createOscillator();
+      osc.type=idx%2===0?'sine':'triangle';
+      osc.frequency.value=freq;
+      var g=audioCtx.createGain();
+      g.gain.value=0.22;
+      var lfo=audioCtx.createOscillator();
+      lfo.frequency.value=0.08+idx*0.03;
+      var lfoGain=audioCtx.createGain();
+      lfoGain.gain.value=0.08;
+      lfo.connect(lfoGain).connect(g.gain);
+      osc.connect(g).connect(musicGain);
+      osc.start();
+      lfo.start();
+      musicNodes.push(osc,lfo);
+    });
+    musicOn=true;
+  }
+  function stopLobbyMusic(){
+    if(!musicOn||!audioCtx)return;
+    try{
+      musicGain.gain.linearRampToValueAtTime(0.0,audioCtx.currentTime+0.8);
+      setTimeout(function(){
+        musicNodes.forEach(function(n){try{n.stop();}catch(e){}});
+        musicNodes=[];
+        musicOn=false;
+      },900);
+    }catch(e){musicOn=false;}
+  }
+
+  document.getElementById('musicSwitch').onclick=function(){
+    this.classList.toggle('on');
+    if(this.classList.contains('on')){
+      startLobbyMusic();
+      toast('大厅音乐已开启');
+    }else{
+      stopLobbyMusic();
+      toast('大厅音乐已关闭');
+    }
+  };
 
   var clock=new THREE.Clock();
   function animate(){
