@@ -76,7 +76,7 @@ canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1;width
   </div>
 </div>
 
-<script src="./three.min.js"></script>
+<script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
@@ -94,7 +94,7 @@ if ('serviceWorker' in navigator) {
     showErr('脚本错误：'+msg);
   });
 
-  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请确认 three.min.js 已上传');return;}
+  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请检查网络或 CDN');return;}
 
   var AGENTS=[
     {id:'nexus',name:'Nexus 队长',role:'统筹派活 · 盯全场',color:0xf5b942,hex:'#f5b942',letter:'N',skill:'orchestrate'},
