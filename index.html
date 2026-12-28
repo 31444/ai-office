@@ -23,8 +23,6 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .user-chip{display:inline-flex;align-items:center;gap:6px;height:26px}
 .user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6aa8ff,#1f6feb);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
 .user-name{font-size:12px;font-weight:700;color:#1f4fa8;line-height:26px}
-
-/* Tab 与用户名同高同字号 */
 .pill{
   height:26px;line-height:26px;padding:0 10px;
   font-size:12px;font-weight:700;
@@ -245,15 +243,31 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     var hair=new THREE.Mesh(new THREE.SphereGeometry(.4,18,14,0,6.28,0,1.7),new THREE.MeshStandardMaterial({color:0x3a2a1e}));hair.position.y=1.8;g.add(hair);
     var em=new THREE.MeshBasicMaterial({color:0x2a211a});[-.13,.13].forEach(function(x){var e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),em);e.position.set(x,1.78,.34);g.add(e);});
 
+    // 头顶：先用字母兜底，图片加载后 CanvasTexture 替换
     var tex=new THREE.CanvasTexture(fallbackAvatar(a.letter,a.hex));
     tex.colorSpace=THREE.SRGBColorSpace;
     var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
     sp.scale.set(.58,.58,1);sp.position.y=2.6;g.add(sp);
+
     loadImg(a.logo,function(img){
       if(!img)return;
-      var nt=new THREE.Texture(img);nt.colorSpace=THREE.SRGBColorSpace;nt.needsUpdate=true;
-      if(sp.material.map)sp.material.map.dispose();
-      sp.material.map=nt;sp.material.needsUpdate=true;
+      var apply=function(){
+        var c=document.createElement('canvas'),s=256;
+        c.width=s;c.height=s;
+        var x=c.getContext('2d');
+        x.drawImage(img,0,0,s,s);
+        var nt=new THREE.CanvasTexture(c);
+        nt.colorSpace=THREE.SRGBColorSpace;
+        nt.needsUpdate=true;
+        if(sp.material.map)sp.material.map.dispose();
+        sp.material.map=nt;
+        sp.material.needsUpdate=true;
+      };
+      if(img.decode){
+        img.decode().then(apply).catch(apply);
+      }else{
+        apply();
+      }
     });
 
     var bc=document.createElement('canvas');bc.width=128;bc.height=96;var bx=bc.getContext('2d');bx.fillStyle='rgba(255,255,255,.95)';bx.fillRect(10,10,108,60);bx.fillStyle='#1f6feb';bx.font='bold 34px sans-serif';bx.textAlign='center';bx.textBaseline='middle';bx.fillText('...',64,42);
