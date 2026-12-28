@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#7a5c3e"/>
-  <circle cx="256" cy="230" r="120" fill="#f5b942"/>
-  <circle cx="215" cy="215" r="16" fill="#3a2e22"/>
-  <circle cx="297" cy="215" r="16" fill="#3a2e22"/>
-  <path d="M210 275 Q256 315 302 275" stroke="#3a2e22" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <text x="256" y="430" text-anchor="middle" font-size="68" font-weight="800" fill="#fff" font-family="PingFang SC, sans-serif">AI Office</text>
-</svg>
