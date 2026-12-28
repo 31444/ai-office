@@ -1,7 +1,7 @@
 {
   "name": "AI Office · 多Agent协作",
   "short_name": "AI Office",
-  "description": "Muse 队长统筹，DeepSeek/Kimi/豆包/WorkBuddy 协同办公",
+  "description": "Nexus 队长统筹，DeepSeek/Kimi/豆包/WorkBuddy 协同办公",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
