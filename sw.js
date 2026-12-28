@@ -1,9 +1,10 @@
-const CACHE = 'ai-office-v2';
+const CACHE = 'ai-office-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png'
+  './icon.png',
+  './three.min.js'
 ];
 
 self.addEventListener('install', e => {
