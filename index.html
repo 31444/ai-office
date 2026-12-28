@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<title>AI Office · iOS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC",sans-serif;background:#ece5d8;color:#3a2e22;user-select:none;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#f7f0e3,#e2d5c0);touch-action:none}
+canvas{display:block;touch-action:none}
+#err{position:absolute;left:10px;right:10px;top:48px;z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:8px 10px;border-radius:8px;display:none;white-space:pre-wrap;line-height:1.4}
+.topbar{position:absolute;top:8px;left:10px;right:10px;z-index:10;display:flex;gap:6px;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brand{font-size:12px;font-weight:800;color:#5a4530;margin-right:auto;background:rgba(255,255,255,.75);padding:5px 9px;border-radius:999px}
+.pill{background:rgba(255,255,255,.85);border:1px solid rgba(120,90,60,.18);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:700}
+.pill.active{background:#7a5c3e;color:#fff}
+.panel{background:#f8f3ea;border-top:1px solid rgba(120,90,60,.14);display:flex;flex-direction:column;max-height:44dvh;flex-shrink:0}
+.members-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 10px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.members-scroll::-webkit-scrollbar{display:none}
+.member{flex:0 0 auto;width:128px;background:#fff;border:1.5px solid rgba(120,90,60,.12);border-radius:14px;padding:9px;display:flex;flex-direction:column;gap:5px}
+.member.selected{border-color:#7a5c3e;background:#fffdf8}
+.m-top{display:flex;align-items:center;gap:7px}
+.avatar{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff}
+.m-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-role{font-size:10px;color:#8a7862;line-height:1.3}
+.status{font-size:9px;padding:2px 6px;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:3px;align-self:flex-start}
+.status.working{background:#e3f6e8;color:#1e8a4c}
+.status.idle{background:#f0e8da;color:#8a6d4a}
+.status.walking{background:#e8f0fa;color:#3a6fa8}
+.dispatch{padding:8px 10px 10px;background:#fff;border-top:1px solid rgba(120,90,60,.1)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 auto;border:1px solid rgba(120,90,60,.2);background:#f8f3ea;color:#5a4530;border-radius:999px;padding:6px 11px;font-size:11px}
+.input-row{display:flex;gap:7px}
+.input-row input{flex:1;border:1.5px solid rgba(120,90,60,.22);border-radius:10px;padding:10px 12px;font-size:15px;outline:none;background:#fdfaf5;-webkit-appearance:none;min-width:0}
+.input-row button{background:#7a5c3e;color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:13px;font-weight:700;flex-shrink:0}
+.logs{padding:7px 12px;max-height:52px;overflow-y:auto;background:#fdfaf5;border-top:1px solid rgba(120,90,60,.08);font-size:10px;color:#7a6a55;line-height:1.45}
+.toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(40,30,20,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div class="topbar">
+      <span class="brand">Lark·Haven · AI Office</span>
+      <div class="pill active" id="btnTopView">全景</div>
+      <div class="pill" id="btnInspect">巡查</div>
+    </div>
+    <div id="err"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="panel">
+    <div class="members-scroll" id="members"></div>
+    <div class="logs" id="logs"></div>
+    <div class="dispatch">
+      <div class="quick">
+        <button data-q="帮我写一份本周周报">写周报</button>
+        <button data-q="用 Python 写一个爬虫脚本">写代码</button>
+        <button data-q="总结一下这篇文章的要点">总结要点</button>
+        <button data-q="把这份数据做成表格">做表格</button>
+      </div>
+      <div class="input-row">
+        <input id="taskInput" placeholder="输入任务，Muse 队长自动分派"/>
+        <button id="sendBtn">派活</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+  var errEl=document.getElementById('err');
+  function showErr(msg){errEl.style.display='block';errEl.textContent=msg;}
+  window.addEventListener('error',function(e){showErr('脚本错误：'+(e.message||e.error));});
+
+  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请检查网络或 CDN 是否可访问');return;}
+
+  var AGENTS=[
+    {id:'muse',name:'Muse 队长',role:'统筹派活 · 盯全场',color:0xf5b942,hex:'#f5b942',letter:'M',skill:'orchestrate'},
+    {id:'deepseek',name:'DeepSeek',role:'推理与代码',color:0x2d6cdf,hex:'#2d6cdf',letter:'D',skill:'code'},
+    {id:'kimi',name:'Kimi',role:'长文本 · 资料分析',color:0x7b4fd6,hex:'#7b4fd6',letter:'K',skill:'longtext'},
+    {id:'doubao',name:'豆包',role:'中文日常助手',color:0xe05a4f,hex:'#e05a4f',letter:'豆',skill:'chat'},
+    {id:'workbuddy',name:'WorkBuddy',role:'办公搭子 · 文档表格',color:0x2aa37a,hex:'#2aa37a',letter:'W',skill:'office'}
+  ];
+  var SKILL_ROUTE={code:'deepseek',longtext:'kimi',chat:'doubao',office:'workbuddy'};
+
+  var state={selected:null,agents:{},logs:[]};
+  AGENTS.forEach(function(a){
+    state.agents[a.id]={...a,status:a.id==='muse'?'walking':'idle',currentTask:a.id==='muse'?'全场巡查中':'待命',mesh:null,homePos:new THREE.Vector3(),walkAngle:Math.random()*Math.PI*2,bobSeed:Math.random()*10};
+  });
+
+  var stage=document.getElementById('stage');
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xece5d8);
+  scene.fog=new THREE.Fog(0xece5d8,26,55);
+  var camera=new THREE.PerspectiveCamera(48,stage.clientWidth/stage.clientHeight,0.1,200);
+  camera.position.set(11,13,15);
+
+  var renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(stage.clientWidth,stage.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+
+  // 手动轨道控制（不依赖 OrbitControls）
+  var orbit={theta:Math.PI/4,phi:Math.PI/3.4,dist:21,target:new THREE.Vector3(0,1,0)};
+  function updateCamera(){
+    camera.position.set(
+      orbit.target.x+orbit.dist*Math.sin(orbit.phi)*Math.cos(orbit.theta),
+      orbit.target.y+orbit.dist*Math.cos(orbit.phi),
+      orbit.target.z+orbit.dist*Math.sin(orbit.phi)*Math.sin(orbit.theta)
+    );
+    camera.lookAt(orbit.target);
+  }
+  updateCamera();
+
+  var drag=false,lastX=0,lastY=0,pinchDist=0;
+  renderer.domElement.addEventListener('pointerdown',function(e){drag=true;lastX=e.clientX;lastY=e.clientY;});
+  renderer.domElement.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+    orbit.theta-=dx*0.008;
+    orbit.phi=Math.max(0.5,Math.min(1.45,orbit.phi-dy*0.006));
+    updateCamera();
+  });
+  renderer.domElement.addEventListener('pointerup',function(){drag=false;});
+  renderer.domElement.addEventListener('pointercancel',function(){drag=false;});
+  renderer.domElement.addEventListener('wheel',function(e){
+    e.preventDefault();orbit.dist=Math.max(9,Math.min(36,orbit.dist+e.deltaY*0.02));updateCamera();
+  },{passive:false});
+
+  scene.add(new THREE.HemisphereLight(0xfff6e8,0x9c8c78,1.2));
+  var dir=new THREE.DirectionalLight(0xfff2dd,2);
+  dir.position.set(10,18,8);dir.castShadow=true;dir.shadow.mapSize.set(1024,1024);
+  dir.shadow.camera.left=-18;dir.shadow.camera.right=18;dir.shadow.camera.top=18;dir.shadow.camera.bottom=-18;
+  scene.add(dir);
+  var fill=new THREE.DirectionalLight(0xcfe0ff,.45);fill.position.set(-8,6,-8);scene.add(fill);
+
+  var floor=new THREE.Mesh(new THREE.BoxGeometry(24,.4,18),new THREE.MeshStandardMaterial({color:0xd9b382,roughness:.9}));
+  floor.position.y=-.2;floor.receiveShadow=true;scene.add(floor);
+  var rug=new THREE.Mesh(new THREE.CircleGeometry(4.2,32),new THREE.MeshStandardMaterial({color:0xc7d8c0,roughness:.95}));
+  rug.rotation.x=-Math.PI/2;rug.position.set(1.5,.02,-2.2);scene.add(rug);
+
+  var wallMat=new THREE.MeshStandardMaterial({color:0xe8d9bf,roughness:.95});
+  var backWall=new THREE.Mesh(new THREE.BoxGeometry(24,7,.4),wallMat);backWall.position.set(0,3.5,-9);scene.add(backWall);
+  var leftWall=new THREE.Mesh(new THREE.BoxGeometry(.4,7,18),wallMat);leftWall.position.set(-12,3.5,0);scene.add(leftWall);
+
+  function makeWindow(x,z,ry){
+    var g=new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,.12),new THREE.MeshStandardMaterial({color:0x9a7350})));
+    var glass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshStandardMaterial({color:0xbfe0ff,emissive:0x6fa8dc,emissiveIntensity:.35}));
+    glass.position.z=.08;g.add(glass);g.position.set(x,3.6,z);g.rotation.y=ry||0;return g;
+  }
+  scene.add(makeWindow(-6.5,-8.75,0));
+  scene.add(makeWindow(-2.5,-8.75,0));
+  scene.add(makeWindow(-9.5,-2,Math.PI/2));
+
+  var board=new THREE.Group();
+  board.add(new THREE.Mesh(new THREE.BoxGeometry(3.6,2.2,.1),new THREE.MeshStandardMaterial({color:0x8c6a48})));
+  var bf=new THREE.Mesh(new THREE.PlaneGeometry(3.3,1.9),new THREE.MeshStandardMaterial({color:0xfdfbf6}));
+  bf.position.z=.06;board.add(bf);board.position.set(3.4,3.9,-8.7);scene.add(board);
+
+  function makeDesk(x,z,w,d){
+    w=w||3;d=d||1.6;
+    var g=new THREE.Group();
+    var top=new THREE.Mesh(new THREE.BoxGeometry(w,.18,d),new THREE.MeshStandardMaterial({color:0xb8865a,roughness:.8}));
+    top.position.y=1;top.castShadow=true;g.add(top);
+    var lm=new THREE.MeshStandardMaterial({color:0x7a5c3e});
+    [[-w/2+.15,-d/2+.15],[w/2-.15,-d/2+.15],[-w/2+.15,d/2-.15],[w/2-.15,d/2-.15]].forEach(function(p){
+      var leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1,.14),lm);leg.position.set(p[0],.5,p[1]);g.add(leg);
+    });
+    g.position.set(x,0,z);return g;
+  }
+  function makeMonitor(x,z,ry){
+    var g=new THREE.Group();
+    var stand=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.35,10),new THREE.MeshStandardMaterial({color:0x5a5a5a,metalness:.4}));stand.position.y=.18;
+    var screen=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,.06),new THREE.MeshStandardMaterial({color:0x1f2430,metalness:.3}));screen.position.y=.6;
+    var glow=new THREE.Mesh(new THREE.PlaneGeometry(.8,.45),new THREE.MeshBasicMaterial({color:0x6fa8dc,transparent:true,opacity:.55}));glow.position.set(0,.6,.035);
+    g.add(stand,screen,glow);g.position.set(x,1.1,z);g.rotation.y=ry||0;return g;
+  }
+  function makeChair(x,z,ry){
+    var g=new THREE.Group();var mat=new THREE.MeshStandardMaterial({color:0x6d8f6a});
+    var seat=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),mat);seat.position.y=.55;
+    var back=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.12),mat);back.position.set(0,1,-.4);
+    g.add(seat,back);g.position.set(x,0,z);g.rotation.y=ry||0;return g;
+  }
+
+  var layout=[{id:'workbuddy',x:-3.6,z:1.4},{id:'deepseek',x:-3.6,z:-1.4},{id:'kimi',x:2.2,z:1.4},{id:'doubao',x:2.2,z:-1.4}];
+  layout.forEach(function(d){
+    scene.add(makeDesk(d.x,d.z+.9));
+    scene.add(makeMonitor(d.x,d.z+.9));
+    scene.add(makeChair(d.x,d.z-.2));
+    state.agents[d.id].homePos.set(d.x,0,d.z-.15);
+  });
+
+  function makePlant(x,z,s){
+    var g=new THREE.Group();
+    var pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.55,14),new THREE.MeshStandardMaterial({color:0xc97b4a}));pot.position.y=.28;g.add(pot);
+    var lm=new THREE.MeshStandardMaterial({color:0x5fa36a});
+    [[0,1.7,0,.65],[.35,1.5,.1,.5],[-.35,1.55,-.1,.5]].forEach(function(p){
+      var l=new THREE.Mesh(new THREE.SphereGeometry(p[3],10,8),lm);l.position.set(p[0],p[1],p[2]);g.add(l);
+    });
+    g.position.set(x,0,z);g.scale.setScalar(s||1);return g;
+  }
+  scene.add(makePlant(-9.4,-7,1.1));
+  scene.add(makePlant(9.4,-7,1));
+  scene.add(makePlant(9.6,6.6,.9));
+
+  function makeLamp(x,z){
+    var g=new THREE.Group();
+    var s=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xe8603a,emissive:0xff7a4a,emissiveIntensity:.6}));
+    s.rotation.x=Math.PI;s.position.y=5.4;
+    var l=new THREE.PointLight(0xffb37a,8,9,2);l.position.y=5.2;
+    g.add(s,l);g.position.set(x,0,z);return g;
+  }
+  scene.add(makeLamp(-4.2,0));scene.add(makeLamp(3,-1));scene.add(makeLamp(6.3,-4.2));
+
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+
+  function createAgent(agent){
+    var g=new THREE.Group();
+    var body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.55,5,12),new THREE.MeshStandardMaterial({color:agent.color,roughness:.7}));
+    body.position.y=1;body.castShadow=true;g.add(body);
+    var head=new THREE.Mesh(new THREE.SphereGeometry(.38,18,14),new THREE.MeshStandardMaterial({color:0xffe0bd,roughness:.75}));
+    head.position.y=1.75;g.add(head);
+    var hair=new THREE.Mesh(new THREE.SphereGeometry(.4,18,14,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x3a2a1e,roughness:.9}));
+    hair.position.y=1.8;g.add(hair);
+    var eyeMat=new THREE.MeshBasicMaterial({color:0x2a211a});
+    [-.13,.13].forEach(function(ex){var e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyeMat);e.position.set(ex,1.78,.34);g.add(e);});
+    var smile=new THREE.Mesh(new THREE.TorusGeometry(.12,.02,6,12,Math.PI),eyeMat);
+    smile.position.set(0,1.62,.35);smile.rotation.x=Math.PI;g.add(smile);
+
+    var c=document.createElement('canvas');c.width=512;c.height=140;var ctx=c.getContext('2d');
+    ctx.fillStyle='rgba(255,255,255,.95)';roundRect(ctx,8,20,496,100,50);ctx.fill();
+    ctx.strokeStyle=agent.hex;ctx.lineWidth=8;roundRect(ctx,8,20,496,100,50);ctx.stroke();
+    ctx.fillStyle='#3a2e22';ctx.font='bold 44px -apple-system,"PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(agent.name,256,56);ctx.fillStyle=agent.hex;ctx.font='bold 26px sans-serif';ctx.fillText(agent.role,256,96);
+    var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+    var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+    sprite.scale.set(2.8,.77,1);sprite.position.y=2.8;g.add(sprite);
+
+    var bc=document.createElement('canvas');bc.width=128;bc.height=96;var bctx=bc.getContext('2d');
+    bctx.fillStyle='rgba(255,255,255,.95)';roundRect(bctx,10,10,108,60,24);bctx.fill();
+    bctx.strokeStyle='#7a5c3e';bctx.lineWidth=4;roundRect(bctx,10,10,108,60,24);bctx.stroke();
+    bctx.fillStyle='#3a2e22';bctx.font='bold 30px sans-serif';bctx.textAlign='center';bctx.textBaseline='middle';
+    bctx.fillText('...',64,42);
+    var btex=new THREE.CanvasTexture(bc);btex.colorSpace=THREE.SRGBColorSpace;
+    var bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:btex,transparent:true,depthTest:false}));
+    bubble.scale.set(.9,.68,1);bubble.position.set(.9,2.6,0);bubble.visible=false;g.add(bubble);
+    g.userData.bubble=bubble;
+
+    var hit=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,2.4,10),new THREE.MeshBasicMaterial({visible:false}));
+    hit.position.y=1.2;hit.userData.agentId=agent.id;g.add(hit);g.userData.hit=hit;
+    return g;
+  }
+
+  AGENTS.forEach(function(a){
+    var s=state.agents[a.id];var m=createAgent(a);s.mesh=m;
+    if(a.id==='muse'){m.position.set(.5,0,.2);s.homePos.set(.5,0,.2);}
+    else m.position.copy(s.homePos);
+    scene.add(m);
+  });
+
+  function setStatus(s,status,task){
+    s.status=status;s.currentTask=task||s.currentTask;
+    if(s.mesh&&s.mesh.userData.bubble)s.mesh.userData.bubble.visible=(status==='working');
+    renderMembers();
+  }
+  function assignTask(agentId,text){
+    var s=state.agents[agentId];if(!s)return;
+    setStatus(s,'working',text);
+    addLog(s.name+' 开始执行：'+text);
+    toast(s.name+' 已接单');
+    clearTimeout(s._timer);
+    s._timer=setTimeout(function(){
+      setStatus(s,'idle','任务完成，待命中');
+      addLog(s.name+' 完成任务：'+text);
+      toast(s.name+' 已完成任务');
+    },3500+Math.random()*2500);
+  }
+  function routeTask(text){
+    var skill='chat';
+    if(/代码|python|脚本|debug|爬虫|算法/i.test(text))skill='code';
+    else if(/总结|长文|文章|论文|资料/i.test(text))skill='longtext';
+    else if(/表格|文档|周报|纪要|excel/i.test(text))skill='office';
+    var id=SKILL_ROUTE[skill];
+    setStatus(state.agents.muse,'working','任务拆解与分派');
+    addLog('Muse 队长拆解任务：'+text);
+    setTimeout(function(){
+      setStatus(state.agents.muse,'walking','全场巡查中');
+      assignTask(id,text);
+    },1200);
+  }
+
+  var membersEl=document.getElementById('members');
+  var logsEl=document.getElementById('logs');
+  var toastEl=document.getElementById('toast');
+  function statusText(st){return st==='working'?'工位上':st==='walking'?'走动中':'待命';}
+  function renderMembers(){
+    membersEl.innerHTML='';
+    AGENTS.forEach(function(a){
+      var s=state.agents[a.id];
+      var d=document.createElement('div');
+      d.className='member'+(state.selected===a.id?' selected':'');
+      d.innerHTML='<div class="m-top"><div class="avatar" style="background:'+a.hex+'">'+a.letter+'</div><div class="m-name">'+a.name+'</div></div><div class="m-role">'+a.role+'</div><div class="status '+s.status+'">'+statusText(s.status)+'</div>';
+      d.onclick=function(){state.selected=a.id;renderMembers();};
+      membersEl.appendChild(d);
+    });
+  }
+  function addLog(t){
+    var time=new Date().toTimeString().slice(0,5);
+    state.logs.unshift('['+time+'] '+t);
+    state.logs=state.logs.slice(0,10);
+    logsEl.innerHTML=state.logs.map(function(l){return '<p>'+l+'</p>';}).join('');
+  }
+  var toastTimer;
+  function toast(t){
+    toastEl.textContent=t;toastEl.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show');},1800);
+  }
+
+  document.getElementById('sendBtn').onclick=function(){
+    var input=document.getElementById('taskInput');
+    var v=input.value.trim();if(!v)return toast('先输入任务');
+    routeTask(v);input.value='';
+  };
+  document.getElementById('taskInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('sendBtn').click();});
+  Array.prototype.forEach.call(document.querySelectorAll('.quick button'),function(b){
+    b.onclick=function(){document.getElementById('taskInput').value=b.dataset.q;document.getElementById('sendBtn').click();};
+  });
+
+  var ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+  var ts={x:0,y:0,t:0};
+  renderer.domElement.addEventListener('pointerdown',function(e){ts.x=e.clientX;ts.y=e.clientY;ts.t=Date.now();});
+  renderer.domElement.addEventListener('pointerup',function(e){
+    if(Math.hypot(e.clientX-ts.x,e.clientY-ts.y)<8&&Date.now()-ts.t<350){
+      var r=renderer.domElement.getBoundingClientRect();
+      ptr.x=((e.clientX-r.left)/r.width)*2-1;ptr.y=-((e.clientY-r.top)/r.height)*2+1;
+      ray.setFromCamera(ptr,camera);
+      var hits=[];
+      Object.values(state.agents).forEach(function(s){if(s.mesh&&s.mesh.userData.hit)hits.push(s.mesh.userData.hit);});
+      var it=ray.intersectObjects(hits,false);
+      if(it.length){var id=it[0].object.userData.agentId;state.selected=id;renderMembers();toast('已选中 '+state.agents[id].name);}
+    }
+  });
+
+  document.getElementById('btnTopView').onclick=function(){orbit.theta=Math.PI/4;orbit.phi=Math.PI/3.4;orbit.dist=21;orbit.target.set(0,1,0);updateCamera();};
+  document.getElementById('btnInspect').onclick=function(){var m=state.agents.muse.mesh;orbit.target.copy(m.position).setY(1);orbit.dist=12;updateCamera();};
+
+  var clock=new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    var t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
+    Object.values(state.agents).forEach(function(s){
+      var m=s.mesh;if(!m)return;
+      if(s.status==='working'){
+        m.position.y=.03*Math.sin(t*4+s.bobSeed);
+        m.rotation.z=.04*Math.sin(t*3+s.bobSeed);
+      }else if(s.status==='walking'){
+        m.position.y=Math.abs(Math.sin(t*5+s.bobSeed))*.08;
+        if(s.id==='muse'){
+          s.walkAngle+=dt*.6;
+          m.position.x=.5+Math.cos(s.walkAngle)*3.2;
+          m.position.z=.2+Math.sin(s.walkAngle)*2.2;
+          m.rotation.y=-s.walkAngle+Math.PI/2;
+        }else{
+          s.walkAngle+=dt*.8;
+          m.position.x=s.homePos.x+Math.cos(s.walkAngle)*.6;
+          m.position.z=s.homePos.z+Math.sin(s.walkAngle)*.4;
+        }
+      }else{
+        m.position.y=.015*Math.sin(t*2+s.bobSeed);
+        m.position.x+=(s.homePos.x-m.position.x)*.05;
+        m.position.z+=(s.homePos.z-m.position.z)*.05;
+        m.rotation.y+=(0-m.rotation.y)*.05;
+      }
+    });
+    renderer.render(scene,camera);
+  }
+  renderMembers();
+  addLog('系统就绪：Muse 队长已开始巡查');
+  animate();
+
+  window.addEventListener('resize',function(){
+    camera.aspect=stage.clientWidth/stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth,stage.clientHeight);
+  });
+})();
+</script>
+</body>
+</html>
