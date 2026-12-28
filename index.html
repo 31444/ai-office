@@ -132,7 +132,6 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .account-info b{display:block;font-size:13px;color:#1b2b45}
 .account-info span{font-size:11px;color:#5f7392}
 
-/* 菜单项 + 跟随展开内容 */
 .account-menu{padding:6px 0}
 .account-row{
   display:flex;align-items:center;gap:10px;
@@ -221,7 +220,6 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
   </div>
 </div>
 
-<!-- 账户浮层：子内容在对应菜单项下方展开 -->
 <div class="account-pop" id="accountPop">
   <div class="account-head">
     <div class="account-avatar">野</div>
@@ -231,7 +229,6 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
     </div>
   </div>
   <div class="account-menu">
-
     <div class="account-row" id="rowProfile">
       <span class="a-icon">◉</span>个人资料<span class="a-arrow">›</span>
     </div>
@@ -263,7 +260,6 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
         <span>仅用于演示</span>
       </div>
     </div>
-
   </div>
 </div>
 
@@ -545,7 +541,6 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   document.getElementById('logModalClose').onclick=function(){logModal.classList.remove('show');};
   Array.prototype.forEach.call(document.querySelectorAll('.quick button'),function(b){b.onclick=function(){document.getElementById('taskInput').value=b.dataset.q;document.getElementById('sendBtn').click();};});
 
-  /* 附件 */
   function renderAttachments(){
     var bar=document.getElementById('attachBar');
     bar.innerHTML='';
@@ -582,7 +577,6 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     e.target.value='';
   };
 
-  /* 语音 */
   var voiceBtn=document.getElementById('voiceBtn');
   var recognition=null;
   var voiceSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
@@ -713,7 +707,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     }
   }
 
-  /* ===== 账户菜单：子内容在行下方动画展开 ===== */
+  /* ===== 账户菜单 ===== */
   var accountPop=document.getElementById('accountPop');
   var rows={
     profile:{row:document.getElementById('rowProfile'),sub:document.getElementById('subProfile')},
@@ -725,7 +719,6 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   function toggleAccountSection(key){
     var item=rows[key];
     var isOpen=currentOpen===key;
-    // 关闭其他
     Object.keys(rows).forEach(function(k){
       rows[k].row.classList.remove('open');
       rows[k].sub.classList.remove('open');
@@ -761,8 +754,9 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     if(!accountPop.contains(e.target))accountPop.classList.remove('show');
   });
 
-  /* 大厅音乐：Web Audio 合成悠闲慢节奏 ambient pad，循环 */
-  var audioCtx=null,musicGain=null,musicNodes=[],musicOn=false;
+  /* ===== 大厅音乐：慢节奏分解和弦轻音乐 ===== */
+  var audioCtx=null,musicTimer=null,musicOn=false,masterGain=null;
+
   function startLobbyMusic(){
     if(musicOn)return;
     var AC=window.AudioContext||window.webkitAudioContext;
@@ -770,41 +764,63 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     if(!audioCtx)audioCtx=new AC();
     audioCtx.resume();
 
-    musicGain=audioCtx.createGain();
-    musicGain.gain.value=0.0;
-    musicGain.connect(audioCtx.destination);
-    musicGain.gain.linearRampToValueAtTime(0.12,audioCtx.currentTime+2.5);
+    masterGain=audioCtx.createGain();
+    masterGain.gain.value=0.0;
+    masterGain.connect(audioCtx.destination);
+    masterGain.gain.linearRampToValueAtTime(0.18,audioCtx.currentTime+2.0);
 
-    var notes=[130.81,196.00,261.63,329.63,392.00];
-    musicNodes=[];
-    notes.forEach(function(freq,idx){
+    var chords=[
+      [130.81,196.00,261.63,329.63], // C
+      [110.00,164.81,220.00,261.63], // Am
+      [87.31,174.61,220.00,261.63],  // F
+      [98.00,146.83,196.00,246.94]   // G
+    ];
+    var chordIndex=0;
+    var beatMs=1000;
+
+    function playNote(freq,start,duration,vol,type){
       var osc=audioCtx.createOscillator();
-      osc.type=idx%2===0?'sine':'triangle';
-      osc.frequency.value=freq;
       var g=audioCtx.createGain();
-      g.gain.value=0.22;
-      var lfo=audioCtx.createOscillator();
-      lfo.frequency.value=0.08+idx*0.03;
-      var lfoGain=audioCtx.createGain();
-      lfoGain.gain.value=0.08;
-      lfo.connect(lfoGain).connect(g.gain);
-      osc.connect(g).connect(musicGain);
-      osc.start();
-      lfo.start();
-      musicNodes.push(osc,lfo);
-    });
+      var filt=audioCtx.createBiquadFilter();
+      filt.type='lowpass';filt.frequency.value=900;
+      osc.type=type||'triangle';
+      osc.frequency.value=freq;
+      g.gain.setValueAtTime(0,start);
+      g.gain.linearRampToValueAtTime(vol,start+0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+      osc.connect(filt).connect(g).connect(masterGain);
+      osc.start(start);
+      osc.stop(start+duration+0.1);
+    }
+
+    function playChord(chord,baseTime){
+      chord.forEach(function(f,i){
+        playNote(f,baseTime+i*0.18,2.6,0.16,i===0?'sine':'triangle');
+      });
+      playNote(chord[0]/2,baseTime,3.6,0.12,'sine');
+      if(Math.random()<0.5){
+        playNote(chord[2]*2,baseTime+2.2,2.0,0.05,'sine');
+      }
+    }
+
+    function loop(){
+      if(!musicOn)return;
+      var now=audioCtx.currentTime;
+      playChord(chords[chordIndex%chords.length],now);
+      chordIndex++;
+      musicTimer=setTimeout(loop,beatMs*4);
+    }
+
     musicOn=true;
+    loop();
   }
+
   function stopLobbyMusic(){
-    if(!musicOn||!audioCtx)return;
-    try{
-      musicGain.gain.linearRampToValueAtTime(0.0,audioCtx.currentTime+0.8);
-      setTimeout(function(){
-        musicNodes.forEach(function(n){try{n.stop();}catch(e){}});
-        musicNodes=[];
-        musicOn=false;
-      },900);
-    }catch(e){musicOn=false;}
+    musicOn=false;
+    if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}
+    if(masterGain&&audioCtx){
+      try{masterGain.gain.linearRampToValueAtTime(0.0,audioCtx.currentTime+0.8);}catch(e){}
+    }
   }
 
   document.getElementById('musicSwitch').onclick=function(){
