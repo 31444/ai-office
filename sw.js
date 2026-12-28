@@ -1,9 +1,15 @@
-const CACHE = 'ai-office-v5';
+const CACHE = 'ai-office-v7';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png'
+  './icon.png',
+  './logo-deepseek.png',
+  './logo-kimi.png',
+  './logo-doubao.png',
+  './logo-workbuddy.png',
+  './three.min.js',
+  './config.js'
 ];
 
 self.addEventListener('install', e => {
@@ -22,14 +28,18 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  // The Worker API is cross-origin and authenticated. Never put it in the
+  // offline shell cache, and never cache other origins' responses here.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/api/')) return;
   e.respondWith(
-    caches.match(e.request).then(cached => {
-      const fetched = fetch(e.request).then(res => {
+    fetch(e.request).then(res => {
+      if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
-        return res;
-      }).catch(() => cached);
-      return cached || fetched;
-    })
+      }
+      return res;
+    }).catch(() => caches.match(e.request))
   );
 });

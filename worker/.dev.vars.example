@@ -1,0 +1,6 @@
+# 仅用于本地 `wrangler dev`，不要提交真实的 .dev.vars。
+DEEPSEEK_API_KEY=replace-me
+SIGNUP_INVITE_CODE=replace-with-a-long-random-invite-code
+ALLOWED_ORIGINS=http://127.0.0.1:8788,http://localhost:8788
+# 本地模拟上游时可改成 mock 服务地址；生产环境不要设置，默认官方 API。
+# DEEPSEEK_API_BASE=http://127.0.0.1:8790

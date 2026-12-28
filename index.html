@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="Nexus"/>
 <meta name="theme-color" content="#f4f8ff"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev http://127.0.0.1:8787 http://localhost:8787; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta name="referrer" content="no-referrer"/>
 <link rel="manifest" href="./manifest.json"/>
 <link rel="apple-touch-icon" href="./icon.png"/>
 <title>Nexus</title>
@@ -175,6 +177,66 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .switch.on{background:#1f6feb}
 .switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .switch.on::after{transform:translateX(20px)}
+
+/* ---------- Account auth + DeepSeek chat ---------- */
+.hidden{display:none!important}
+.toast{z-index:400}
+.account-row.auth-row .a-icon{color:#1f6feb}
+.account-row.auth-row.danger{color:#b42318}
+
+.auth-modal{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+.auth-modal.show{display:flex}
+.auth-backdrop{position:absolute;inset:0;background:rgba(15,40,80,.46);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.auth-card{position:relative;width:min(380px,100%);max-height:100%;overflow-y:auto;background:#fff;border:1px solid rgba(31,79,168,.14);border-radius:22px;padding:22px 20px 18px;box-shadow:0 26px 80px rgba(18,55,110,.35);color:#1b2b45;user-select:text;-webkit-user-select:text}
+.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.auth-brand img{width:38px;height:38px;border-radius:12px;box-shadow:0 5px 16px rgba(31,111,235,.24)}
+.auth-brand strong{display:block;font-size:17px}
+.auth-brand span{display:block;margin-top:2px;font-size:10px;color:#5f7392}
+.auth-title{font-size:19px;line-height:1.25;margin:0 0 4px}
+.auth-sub{font-size:12px;line-height:1.6;color:#5f7392;margin-bottom:14px}
+.auth-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:#eef4ff;margin-bottom:14px}
+.auth-tabs button{flex:1;border:none;background:transparent;border-radius:999px;padding:8px 10px;font-size:12px;font-weight:700;color:#5f7392;cursor:pointer}
+.auth-tabs button.active{background:#fff;color:#1f4fa8;box-shadow:0 2px 8px rgba(31,79,168,.12)}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-form label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:#334866}
+.auth-form input{width:100%;height:42px;border:1px solid rgba(31,79,168,.18);border-radius:12px;padding:0 12px;font-size:16px;color:#1b2b45;background:#f8fbff;outline:none;-webkit-appearance:none}
+.auth-form input:focus{border-color:#1f6feb;background:#fff;box-shadow:0 0 0 3px rgba(31,111,235,.12)}
+.auth-primary{height:44px;border:none;border-radius:12px;background:#1f6feb;color:#fff;font-size:14px;font-weight:800;margin-top:4px;cursor:pointer}
+.auth-primary:disabled{opacity:.55}
+.auth-error{display:none;margin-top:10px;padding:9px 11px;border-radius:10px;background:#fff1f0;border:1px solid rgba(192,57,43,.16);color:#b42318;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.auth-error.show{display:block}
+.auth-foot{margin-top:12px;font-size:10px;line-height:1.6;color:#7c8da8}
+.auth-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:none;border-radius:50%;background:#eef4ff;color:#5f7392;font-size:18px;line-height:1;cursor:pointer}
+
+.ds-overlay{position:fixed;inset:0;z-index:240;display:none;align-items:flex-end;justify-content:center;background:rgba(15,40,80,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ds-overlay.show{display:flex}
+.ds-panel{width:min(760px,100%);height:min(84dvh,760px);max-height:100%;background:#f8fbff;border-radius:22px 22px 0 0;box-shadow:0 -18px 70px rgba(18,55,110,.28);display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom);animation:dsUp .2s ease}
+@keyframes dsUp{from{transform:translateY(18px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.ds-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:1px solid rgba(31,79,168,.08);background:rgba(255,255,255,.86)}
+.ds-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.ds-identity img{width:34px;height:34px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid rgba(31,79,168,.12);padding:3px;flex-shrink:0}
+.ds-identity strong{display:block;font-size:15px;color:#1b2b45}
+.ds-identity span{display:block;font-size:10px;color:#5f7392;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-head-actions{display:flex;gap:6px;flex-shrink:0}
+.ds-head-actions button{width:32px;height:32px;border:none;border-radius:50%;background:#eef4ff;color:#1f4fa8;font-size:19px;line-height:1;cursor:pointer}
+.ds-head-actions button:disabled{opacity:.35}
+.ds-usage{padding:7px 16px;background:rgba(238,246,255,.75);color:#5f7392;font-size:10px;line-height:1.4;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ds-usage b{color:#1f4fa8;font-weight:700}
+.ds-messages{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;background:linear-gradient(180deg,#ffffff 0%,#f5f9ff 100%)}
+.ds-empty{margin:auto;text-align:center;color:#8191a9;font-size:12px;line-height:1.8;padding:20px}
+.ds-empty b{display:block;color:#334866;font-size:14px;margin-bottom:4px}
+.ds-msg{max-width:88%;padding:10px 12px;border-radius:15px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+.ds-msg.user{align-self:flex-end;background:#1f6feb;color:#fff;border-bottom-right-radius:5px;box-shadow:0 4px 14px rgba(31,111,235,.20)}
+.ds-msg.assistant{align-self:flex-start;background:#fff;color:#22344f;border:1px solid rgba(31,79,168,.10);border-bottom-left-radius:5px;box-shadow:0 3px 12px rgba(31,79,168,.06)}
+.ds-msg.typing{color:#7c8da8;font-style:italic}
+.ds-msg.error{align-self:stretch;max-width:100%;background:#fff1f0;border:1px solid rgba(192,57,43,.16);color:#b42318;font-size:12px;box-shadow:none}
+.ds-compose{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 6px;border-top:1px solid rgba(31,79,168,.08);background:#fff}
+.ds-compose textarea{flex:1;min-height:42px;max-height:112px;resize:none;border:1px solid rgba(31,79,168,.18);border-radius:15px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.35;color:#1b2b45;background:#f8fbff;outline:none;-webkit-appearance:none}
+.ds-compose textarea:focus{border-color:#1f6feb;background:#fff;box-shadow:0 0 0 3px rgba(31,111,235,.12)}
+.ds-compose button{height:42px;min-width:64px;border:none;border-radius:15px;background:#1f6feb;color:#fff;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;padding:0 12px}
+.ds-compose button:disabled{opacity:.5}
+.ds-note{padding:0 14px 8px;background:#fff;color:#8a9ab0;font-size:9px;line-height:1.5;text-align:center}
+@media(min-width:760px){.ds-overlay{align-items:center;padding:24px}.ds-panel{border-radius:22px;height:min(82dvh,760px)}}
 </style>
 </head>
 <body>
@@ -183,8 +245,8 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
     <div class="topbar">
       <span class="left-group">
         <span class="user-chip" id="userChip">
-          <span class="user-avatar">野</span>
-          <span class="user-name">小野</span>
+          <span class="user-avatar" id="userAvatar">野</span>
+          <span class="user-name" id="userName">未登录</span>
         </span>
       </span>
       <div class="pill active" id="btnTopView">全景</div>
@@ -250,16 +312,17 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 
 <div class="account-pop" id="accountPop">
   <div class="account-head">
-    <div class="account-avatar">野</div>
-    <div class="account-info"><b>小野</b><span>Nexus 用户</span></div>
+    <div class="account-avatar" id="accountAvatar">野</div>
+    <div class="account-info"><b id="accountName">未登录</b><span id="accountSub">点击登录 / 注册</span></div>
   </div>
   <div class="account-menu">
     <div class="account-row" id="rowProfile"><span class="a-icon">◉</span>个人资料<span class="a-arrow">›</span></div>
-    <div class="account-sub" id="subProfile"><div class="balance-box">昵称：小野<br>账号：demo@nexus.ai<br>角色：队长</div></div>
+    <div class="account-sub" id="subProfile"><div class="balance-box" id="profileBox">未登录</div></div>
     <div class="account-row" id="rowSettings"><span class="a-icon">⚙</span>设置<span class="a-arrow">›</span></div>
     <div class="account-sub" id="subSettings"><div class="set-row"><span>大厅音乐</span><div class="switch" id="musicSwitch"></div></div></div>
-    <div class="account-row" id="rowBalance"><span class="a-icon">◈</span>余额<span class="a-arrow">›</span></div>
-    <div class="account-sub" id="subBalance"><div class="balance-box">当前余额<br><b>¥ 128.00</b><br><span>仅用于演示</span></div></div>
+    <div class="account-row" id="rowBalance"><span class="a-icon">◈</span>额度<span class="a-arrow">›</span></div>
+    <div class="account-sub" id="subBalance"><div class="balance-box" id="quotaBox">登录后查看每日 DeepSeek 额度</div></div>
+    <div class="account-row auth-row" id="rowAuth"><span class="a-icon">⇥</span><span id="authActionLabel">退出登录</span></div>
   </div>
 </div>
 
@@ -275,7 +338,59 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
   <div class="log-modal-body" id="logModalBody"></div>
 </div>
 
-<script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+<div class="ds-overlay" id="dsOverlay" aria-hidden="true">
+  <div class="ds-panel" role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+    <div class="ds-head">
+      <div class="ds-identity">
+        <img src="./logo-deepseek.png" alt="DeepSeek"/>
+        <div><strong id="dsTitle">DeepSeek</strong><span>推理与代码 · 由服务端安全调用</span></div>
+      </div>
+      <div class="ds-head-actions">
+        <button type="button" id="dsNew" title="新对话" aria-label="新对话">＋</button>
+        <button type="button" id="dsClose" title="关闭" aria-label="关闭 DeepSeek 对话">×</button>
+      </div>
+    </div>
+    <div class="ds-usage"><span id="dsUsage">未登录 · 发送时会引导登录</span><span id="dsModel">DeepSeek API</span></div>
+    <div class="ds-messages" id="dsMessages"></div>
+    <form class="ds-compose" id="dsForm">
+      <textarea id="dsInput" rows="1" maxlength="8000" placeholder="向 DeepSeek 提问，例如：用 Python 写一个爬虫脚本"></textarea>
+      <button type="submit" id="dsSend">发送</button>
+    </form>
+    <div class="ds-note">API Key 仅保存在服务端 · 请勿在对话中输入密码、密钥或其他敏感信息</div>
+  </div>
+</div>
+
+<div class="auth-modal" id="authModal" aria-hidden="true">
+  <div class="auth-backdrop" data-auth-close="1"></div>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="auth-close" type="button" id="authClose" aria-label="关闭登录窗口">×</button>
+    <div class="auth-brand"><img src="./icon.png" alt="Nexus"/><div><strong>Nexus</strong><span>AI Office</span></div></div>
+    <h2 class="auth-title" id="authTitle">登录 Nexus</h2>
+    <p class="auth-sub" id="authSub">登录后即可使用由服务端安全调用的 DeepSeek。</p>
+    <div class="auth-tabs">
+      <button type="button" id="tabLogin" class="active">登录</button>
+      <button type="button" id="tabRegister">注册</button>
+    </div>
+    <form class="auth-form" id="loginForm">
+      <label>邮箱<input id="loginEmail" type="email" autocomplete="email" inputmode="email" required/></label>
+      <label>密码<input id="loginPassword" type="password" autocomplete="current-password" required/></label>
+      <button class="auth-primary" type="submit" id="loginSubmit">登录</button>
+    </form>
+    <form class="auth-form hidden" id="registerForm">
+      <label>邮箱<input id="regEmail" type="email" autocomplete="email" inputmode="email" required/></label>
+      <label>昵称（可选）<input id="regName" type="text" autocomplete="nickname" maxlength="32" placeholder="例如：小野"/></label>
+      <label>密码<input id="regPassword" type="password" autocomplete="new-password" minlength="10" required placeholder="至少 10 位"/></label>
+      <label>确认密码<input id="regPassword2" type="password" autocomplete="new-password" minlength="10" required/></label>
+      <label>邀请码<input id="regInvite" type="text" autocomplete="off" required placeholder="向管理员获取"/></label>
+      <button class="auth-primary" type="submit" id="registerSubmit">创建账号</button>
+    </form>
+    <div class="auth-error" id="authError" role="alert"></div>
+    <div class="auth-foot">登录密码会在服务端加盐哈希，API Key 永不进入前端。更多安全说明见项目 README。</div>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script src="./three.min.js"></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
 </script>
@@ -318,6 +433,11 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   ];
   var ROUTE={code:'deepseek',longtext:'kimi',chat:'doubao',office:'workbuddy'};
   var S={selected:null,agents:{},logs:[],agentLogs:{},attachments:[]};
+  function escapeHtml(value){
+    return String(value==null?'':value).replace(/[&<>"']/g,function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
   const TWO_DAY_MS = 2 * 24 * 60 * 60 * 1000;
   AGENTS.forEach(function(a){
     S.agents[a.id]=Object.assign({},a,{
@@ -540,6 +660,15 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
 
   function assign(id,text){
     var s=S.agents[id];if(!s)return;
+    if(id==='deepseek'){
+      s.thinkUntil=Date.now()+1500;
+      pushAgentLog(id,'接单：'+text);
+      addLog(s.name+' 接单：'+text);
+      toast(s.name+' 已接单');
+      openDeepSeekPanel(false);
+      ensureAuth(function(){ requestDeepSeek(text,{source:'nexus'}); });
+      return;
+    }
     s.thinkUntil=Date.now()+1500;
     pushAgentLog(id,'接单：'+text);
     addLog(s.name+' 接单，返回工位：'+text);
@@ -555,12 +684,16 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     },3500+Math.random()*2500);
   }
 
-  function route(text){
+  function routeTarget(text){
     var skill='chat';
     if(/代码|python|脚本|debug|爬虫|算法/i.test(text))skill='code';
     else if(/总结|长文|文章|论文|资料/i.test(text))skill='longtext';
     else if(/表格|文档|周报|纪要|excel/i.test(text))skill='office';
-    var id=ROUTE[skill],leader=S.agents.nexus;
+    return ROUTE[skill];
+  }
+
+  function route(text){
+    var id=routeTarget(text),leader=S.agents.nexus;
     leader.thinkUntil=Date.now()+1400;
     pushAgentLog('nexus','拆解任务：'+text);
     setStatus(leader,'working','任务拆解与分派');
@@ -634,9 +767,12 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
             showInspectCard(a.id);
           }
         }else{
-          if(a.id!=='nexus'){
+          if(a.id==='deepseek'){
+            handleDeepSeekCardClick();
+          }else if(a.id!=='nexus'){
             toast('正在打开 '+a.name);
-            setTimeout(function(){ openApp(a.id); }, 180);
+            // Open directly inside the tap gesture; delayed window.open is blocked by iOS Safari/PWA.
+            openApp(a.id);
           }
         }
       };
@@ -659,12 +795,12 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     logsEl.innerHTML = S.logs.slice(0,10).map(function(l){
       const d = new Date(l.ts);
       const timeStr = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
-      return `<p>[${timeStr}] ${l.text}</p>`;
+      return `<p>[${timeStr}] ${escapeHtml(l.text)}</p>`;
     }).join('');
     logBody.innerHTML = S.logs.map(function(l){
       const d = new Date(l.ts);
       const timeStr = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
-      return `<div>[${timeStr}] ${l.text}</div>`;
+      return `<div>[${timeStr}] ${escapeHtml(l.text)}</div>`;
     }).join('');
   }
 
@@ -708,7 +844,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     S.attachments.forEach(function(f,i){
       var chip=document.createElement('span');
       chip.className='attach-chip';
-      chip.innerHTML='<span>'+f.name+'</span><button data-i="'+i+'">×</button>';
+      chip.innerHTML='<span>'+escapeHtml(f.name)+'</span><button data-i="'+i+'">×</button>';
       chip.querySelector('button').onclick=function(){
         S.attachments.splice(i,1);renderAttachments();
       };
@@ -790,15 +926,35 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   voiceBtn.addEventListener('mouseup',onVoicePressEnd);
   voiceBtn.addEventListener('mouseleave',function(){clearTimeout(pressTimer);if(recording)stopVoice();});
 
-  document.getElementById('sendBtn').onclick=function(){
-    var i=document.getElementById('taskInput'),v=i.value.trim();
-    if(!v&&!S.attachments.length)return toast('先输入任务或上传文件');
+  function composeTaskText(){
+    var v=document.getElementById('taskInput').value.trim();
+    if(!v&&!S.attachments.length)return '';
     var full=v;
     if(S.attachments.length){
       full+='\n\n附件：\n'+S.attachments.map(function(f){return '- '+f.name+(f.text?'\n'+f.text:'');}).join('\n');
     }
+    return full;
+  }
+
+  function clearMainInput(){
+    document.getElementById('taskInput').value='';
+    S.attachments=[];
+    renderAttachments();
+  }
+
+  document.getElementById('sendBtn').onclick=function(){
+    var full=composeTaskText();
+    if(!full)return toast('先输入任务或上传文件');
+    if(routeTarget(full)==='deepseek'){
+      if(DS.busy)return toast('DeepSeek 正在生成，请稍候');
+      ensureAuth(function(){
+        clearMainInput();
+        route(full);
+      });
+      return;
+    }
+    clearMainInput();
     route(full);
-    i.value='';S.attachments=[];renderAttachments();
   };
   document.getElementById('taskInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('sendBtn').click();});
 
@@ -862,7 +1018,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     var list=logs.length?logs:['暂无详细日志'];
     var doubled=list.concat(list);
     inspectCardLogs.innerHTML=doubled.map(function(l){
-      return '<div class="inspect-log-line">'+l+'</div>';
+      return '<div class="inspect-log-line">'+escapeHtml(l)+'</div>';
     }).join('');
     inspectCardLogs.style.animation='none';
     void inspectCardLogs.offsetWidth;
@@ -1097,6 +1253,11 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
 
   document.getElementById('userChip').onclick=function(e){
     e.stopPropagation();
+    if(!AUTH.user){
+      if(AUTH.loading){ toast('正在检查登录状态，请稍候'); return; }
+      openAuth('login');
+      return;
+    }
     accountPop.classList.toggle('show');
     if(!accountPop.classList.contains('show')){
       currentOpen=null;
@@ -1190,6 +1351,482 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     }
   };
 
+  /* ======================= Secure account + DeepSeek API ======================= */
+  var API_BASE=String((window.NEXUS_CONFIG&&window.NEXUS_CONFIG.apiBase)||'').replace(/\/+$/,'');
+  if(!API_BASE&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))API_BASE='http://127.0.0.1:8787';
+  var TOKEN_STORAGE_KEY='nexus_session_token_v1';
+  var AUTH={token:null,user:null,usage:null,loading:false};
+  var pendingAuthAction=null;
+  var authMode='login';
+  var authModal=null,authTitle=null,authSub=null,loginForm=null,registerForm=null,authError=null,loginSubmit=null,registerSubmit=null;
+  var DS={messages:[],busy:false,error:'',epoch:0};
+  var dsOverlay=null,dsMessages=null,dsInput=null,dsSend=null,dsUsage=null,dsModel=null,dsNew=null,dsClose=null;
+
+  function ApiError(status,code,message){
+    this.name='ApiError';
+    this.status=status;
+    this.code=code;
+    this.message=message;
+  }
+
+  function storedToken(){
+    try{return localStorage.getItem(TOKEN_STORAGE_KEY)||'';}catch(e){return '';}
+  }
+  function storeToken(token){
+    try{if(token)localStorage.setItem(TOKEN_STORAGE_KEY,token);else localStorage.removeItem(TOKEN_STORAGE_KEY);}catch(e){}
+  }
+  function formatNumber(n){
+    var value=Number(n||0);
+    return value.toLocaleString('zh-CN');
+  }
+
+  function apiRequest(path,options){
+    options=options||{};
+    var headers={};
+    if(options.body!==undefined)headers['Content-Type']='application/json';
+    if(AUTH.token)headers['Authorization']='Bearer '+AUTH.token;
+    var timeoutMs=Number((window.NEXUS_CONFIG&&window.NEXUS_CONFIG.requestTimeoutMs)||75000);
+    var controller=new AbortController();
+    var timer=setTimeout(function(){controller.abort();},Math.max(5000,timeoutMs));
+    var init={method:options.method||'POST',headers:headers,cache:'no-store',signal:controller.signal};
+    if(options.body!==undefined)init.body=JSON.stringify(options.body);
+    return fetch(API_BASE+path,init).then(function(res){
+      var contentType=res.headers.get('content-type')||'';
+      if(contentType.indexOf('application/json')===-1){
+        return res.text().catch(function(){return '';}).then(function(){
+          throw new ApiError(0,'unexpected_response','服务端地址未配置或返回异常，请检查 config.js 的 apiBase 与 Worker 的 ALLOWED_ORIGINS');
+        });
+      }
+      return res.json().catch(function(){
+        throw new ApiError(0,'invalid_response','服务端返回格式异常，请稍后重试');
+      }).then(function(data){
+        if(!res.ok){
+          var info=data&&data.error;
+          throw new ApiError(res.status,(info&&info.code)||'http_error',(info&&info.message)||'请求失败，请稍后重试');
+        }
+        return data;
+      });
+    }).catch(function(err){
+      if(err instanceof ApiError)throw err;
+      if(err&&err.name==='AbortError')throw new ApiError(0,'timeout','请求超时，请检查网络后重试');
+      throw new ApiError(0,'network','无法连接服务端，请检查网络或 API 地址配置');
+    }).finally(function(){
+      clearTimeout(timer);
+    });
+  }
+
+  function renderAccountUI(){
+    var logged=!!AUTH.user;
+    var name=logged?AUTH.user.displayName:(AUTH.loading?'检查登录…':'未登录');
+    var initial=logged?Array.from(AUTH.user.displayName||'N')[0]:'野';
+    document.getElementById('userName').textContent=name;
+    document.getElementById('userAvatar').textContent=initial;
+    document.getElementById('accountName').textContent=name;
+    document.getElementById('accountSub').textContent=logged?'Nexus 用户':(AUTH.loading?'正在检查登录状态…':'点击登录 / 注册');
+    document.getElementById('accountAvatar').textContent=initial;
+    var profileBox=document.getElementById('profileBox');
+    var quotaBox=document.getElementById('quotaBox');
+    var actionLabel=document.getElementById('authActionLabel');
+    if(logged){
+      profileBox.innerHTML='昵称：'+escapeHtml(AUTH.user.displayName)+'<br>邮箱：'+escapeHtml(AUTH.user.email)+'<br>角色：Nexus 用户';
+      if(actionLabel)actionLabel.textContent='退出登录';
+      var rowAuth=document.getElementById('rowAuth');
+      if(rowAuth)rowAuth.classList.add('danger');
+      var u=AUTH.usage;
+      if(u){
+        var remainingRequests=Math.max(0,Number(u.requestLimit||0)-Number(u.requests||0));
+        var remainingTokens=Math.max(0,Number(u.tokenLimit||0)-Number(u.totalTokens||0));
+        quotaBox.innerHTML='今日剩余<br><b>'+formatNumber(remainingRequests)+' / '+formatNumber(u.requestLimit||0)+' 次</b><br><span>剩余 tokens：'+formatNumber(remainingTokens)+'</span>';
+      }else{
+        quotaBox.textContent='正在读取额度…';
+      }
+    }else{
+      profileBox.textContent=AUTH.loading?'正在检查登录状态…':'登录后可查看账号信息';
+      if(actionLabel)actionLabel.textContent='登录 / 注册';
+      quotaBox.textContent='登录后查看每日 DeepSeek 额度';
+    }
+  }
+
+  function updateDeepSeekUsage(){
+    if(!dsUsage)return;
+    if(!AUTH.user){
+      dsUsage.textContent=AUTH.loading?'正在检查登录状态…':'未登录 · 发送时会引导登录';
+      return;
+    }
+    var u=AUTH.usage;
+    if(!u){
+      dsUsage.textContent='正在读取今日额度…';
+      return;
+    }
+    var remainingRequests=Math.max(0,Number(u.requestLimit||0)-Number(u.requests||0));
+    var remainingTokens=Math.max(0,Number(u.tokenLimit||0)-Number(u.totalTokens||0));
+    dsUsage.textContent='今日剩余 '+formatNumber(remainingRequests)+' / '+formatNumber(u.requestLimit||0)+' 次 · '+formatNumber(remainingTokens)+' tokens';
+  }
+
+  function clearAuthState(){
+    AUTH.token=null;AUTH.user=null;AUTH.usage=null;AUTH.loading=false;
+    storeToken('');
+    renderAccountUI();
+    updateDeepSeekUsage();
+  }
+
+  function runPendingAuthAction(){
+    if(!AUTH.user||!pendingAuthAction)return false;
+    var action=pendingAuthAction;
+    pendingAuthAction=null;
+    setTimeout(function(){
+      try{action();}catch(err){console.error('pending_auth_action_failed',err);}
+    },0);
+    return true;
+  }
+
+  function ensureAuth(action){
+    if(AUTH.user){action();return;}
+    pendingAuthAction=action;
+    if(AUTH.loading)return;
+    openAuth('login');
+  }
+
+  function showAuthError(message){
+    if(!authError)return;
+    authError.textContent=message||'操作失败，请稍后重试';
+    authError.classList.add('show');
+  }
+  function clearAuthError(){
+    if(!authError)return;
+    authError.textContent='';
+    authError.classList.remove('show');
+  }
+  function setAuthBusy(busy){
+    if(loginSubmit){loginSubmit.disabled=busy;loginSubmit.textContent=busy?'请稍候…':'登录';}
+    if(registerSubmit){registerSubmit.disabled=busy;registerSubmit.textContent=busy?'请稍候…':'创建账号';}
+  }
+  function showAuthTab(mode){
+    authMode=mode==='register'?'register':'login';
+    clearAuthError();
+    var login=authMode==='login';
+    document.getElementById('tabLogin').classList.toggle('active',login);
+    document.getElementById('tabRegister').classList.toggle('active',!login);
+    loginForm.classList.toggle('hidden',!login);
+    registerForm.classList.toggle('hidden',login);
+    authTitle.textContent=login?'登录 Nexus':'注册 Nexus';
+    authSub.textContent=login?'登录后即可使用由服务端安全调用的 DeepSeek。':'使用管理员提供的邀请码创建账号。';
+  }
+  function openAuth(mode){
+    showAuthTab(mode||'login');
+    authModal.classList.add('show');
+    authModal.setAttribute('aria-hidden','false');
+    accountPop.classList.remove('show');
+    authModal.style.display='flex';
+    setTimeout(function(){
+      var target=authMode==='login'?document.getElementById('loginEmail'):document.getElementById('regEmail');
+      if(target)target.focus();
+    },40);
+  }
+  function closeAuth(clearPending){
+    if(!authModal)return;
+    authModal.classList.remove('show');
+    authModal.setAttribute('aria-hidden','true');
+    authModal.style.display='';
+    clearAuthError();
+    if(clearPending)pendingAuthAction=null;
+    ['loginPassword','regPassword','regPassword2','regInvite'].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.value='';
+    });
+    setAuthBusy(false);
+  }
+
+  function handleAuthSuccess(data,message){
+    var previousId=AUTH.user&&AUTH.user.id;
+    AUTH.token=data.token;AUTH.user=data.user;AUTH.usage=data.usage;AUTH.loading=false;
+    storeToken(data.token);
+    if(previousId&&previousId!==data.user.id)resetDeepSeekConversation(true);
+    renderAccountUI();
+    updateDeepSeekUsage();
+    closeAuth(false);
+    toast(message||'登录成功');
+    if(!runPendingAuthAction()){/* no queued action */}
+  }
+
+  function initAuth(){
+    authModal=document.getElementById('authModal');
+    authTitle=document.getElementById('authTitle');
+    authSub=document.getElementById('authSub');
+    loginForm=document.getElementById('loginForm');
+    registerForm=document.getElementById('registerForm');
+    authError=document.getElementById('authError');
+    loginSubmit=document.getElementById('loginSubmit');
+    registerSubmit=document.getElementById('registerSubmit');
+    document.getElementById('authClose').onclick=function(){closeAuth(true);};
+    authModal.addEventListener('click',function(e){
+      if(e.target===authModal||e.target.getAttribute('data-auth-close'))closeAuth(true);
+    });
+    document.getElementById('tabLogin').onclick=function(){showAuthTab('login');};
+    document.getElementById('tabRegister').onclick=function(){showAuthTab('register');};
+    loginForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      clearAuthError();
+      var email=document.getElementById('loginEmail').value.trim();
+      var password=document.getElementById('loginPassword').value;
+      if(!email||!password){showAuthError('请输入邮箱和密码');return;}
+      setAuthBusy(true);
+      apiRequest('/api/auth/login',{method:'POST',body:{email:email,password:password}}).then(function(data){
+        setAuthBusy(false);
+        document.getElementById('loginPassword').value='';
+        handleAuthSuccess(data,'登录成功');
+      }).catch(function(err){
+        setAuthBusy(false);
+        showAuthError(err.message||'登录失败');
+      });
+    });
+    registerForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      clearAuthError();
+      var email=document.getElementById('regEmail').value.trim();
+      var password=document.getElementById('regPassword').value;
+      var password2=document.getElementById('regPassword2').value;
+      var invite=document.getElementById('regInvite').value.trim();
+      var displayName=document.getElementById('regName').value.trim();
+      if(password.length<10){showAuthError('密码至少需要 10 位');return;}
+      if(password!==password2){showAuthError('两次输入的密码不一致');return;}
+      if(!invite){showAuthError('请输入邀请码');return;}
+      setAuthBusy(true);
+      apiRequest('/api/auth/register',{method:'POST',body:{email:email,password:password,inviteCode:invite,displayName:displayName}}).then(function(data){
+        setAuthBusy(false);
+        registerForm.reset();
+        handleAuthSuccess(data,'注册成功，欢迎加入 Nexus');
+      }).catch(function(err){
+        setAuthBusy(false);
+        showAuthError(err.message||'注册失败');
+      });
+    });
+    document.getElementById('rowAuth').onclick=function(){
+      if(AUTH.user){logout();}else{openAuth('login');}
+    };
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      if(authModal&&authModal.classList.contains('show')){closeAuth(true);}
+      else if(dsOverlay&&dsOverlay.classList.contains('show')){closeDeepSeekPanel();}
+    });
+
+    var token=storedToken();
+    if(!token){
+      renderAccountUI();
+      updateDeepSeekUsage();
+      return;
+    }
+    AUTH.token=token;
+    AUTH.loading=true;
+    renderAccountUI();
+    updateDeepSeekUsage();
+    apiRequest('/api/auth/me',{method:'GET',timeoutMs:15000}).then(function(data){
+      AUTH.user=data.user;AUTH.usage=data.usage;AUTH.loading=false;
+      renderAccountUI();
+      updateDeepSeekUsage();
+      runPendingAuthAction();
+    }).catch(function(err){
+      AUTH.loading=false;
+      if(err&&(err.status===401||err.code==='unauthorized')){
+        AUTH.token=null;AUTH.user=null;AUTH.usage=null;storeToken('');
+      }
+      renderAccountUI();
+      updateDeepSeekUsage();
+      if(pendingAuthAction)openAuth('login');
+    });
+  }
+
+  function logout(){
+    accountPop.classList.remove('show');
+    var finish=function(){
+      clearAuthState();
+      pendingAuthAction=null;
+      resetDeepSeekConversation(true);
+      closeDeepSeekPanel();
+      toast('已退出登录');
+    };
+    if(AUTH.token){
+      apiRequest('/api/auth/logout',{method:'POST',body:{}}).then(finish,finish);
+    }else{
+      finish();
+    }
+  }
+
+  function autoGrowDeepSeekInput(){
+    if(!dsInput)return;
+    dsInput.style.height='auto';
+    dsInput.style.height=Math.min(112,Math.max(42,dsInput.scrollHeight))+'px';
+  }
+
+  function renderDeepSeekMessages(){
+    if(!dsMessages)return;
+    dsMessages.innerHTML='';
+    if(!DS.messages.length&&!DS.busy&&!DS.error){
+      var empty=document.createElement('div');
+      empty.className='ds-empty';
+      var title=document.createElement('b');title.textContent='向 DeepSeek 提问';
+      empty.appendChild(title);
+      empty.appendChild(document.createTextNode('代码、调试、算法或推理问题都可以。点击底部 DeepSeek 卡片时，如果输入框已有任务会直接发送。'));
+      dsMessages.appendChild(empty);
+    }
+    DS.messages.forEach(function(m){
+      var bubble=document.createElement('div');
+      bubble.className='ds-msg '+(m.role==='user'?'user':'assistant');
+      bubble.textContent=m.content;
+      dsMessages.appendChild(bubble);
+    });
+    if(DS.busy){
+      var typing=document.createElement('div');
+      typing.className='ds-msg assistant typing';
+      typing.textContent='DeepSeek 正在生成…';
+      dsMessages.appendChild(typing);
+    }
+    if(DS.error){
+      var error=document.createElement('div');
+      error.className='ds-msg error';
+      error.textContent=DS.error;
+      dsMessages.appendChild(error);
+    }
+    dsMessages.scrollTop=dsMessages.scrollHeight;
+    if(dsSend){dsSend.disabled=DS.busy;dsSend.textContent=DS.busy?'生成中…':'发送';}
+    if(dsNew)dsNew.disabled=DS.busy;
+  }
+
+  function resetDeepSeekConversation(clearInput){
+    DS.epoch++;
+    DS.messages=[];
+    DS.error='';
+    DS.busy=false;
+    if(clearInput&&dsInput){dsInput.value='';autoGrowDeepSeekInput();}
+    if(S.agents.deepseek)setStatus(S.agents.deepseek,'idle','待命中');
+    renderDeepSeekMessages();
+  }
+
+  function openDeepSeekPanel(focusInput){
+    if(!dsOverlay)return;
+    if(S.selected!=='deepseek'){S.selected='deepseek';renderMembers();}
+    accountPop.classList.remove('show');
+    dsOverlay.classList.add('show');
+    dsOverlay.setAttribute('aria-hidden','false');
+    updateDeepSeekUsage();
+    renderDeepSeekMessages();
+    if(focusInput)setTimeout(function(){if(dsInput)dsInput.focus();},120);
+  }
+
+  function closeDeepSeekPanel(){
+    if(!dsOverlay)return;
+    dsOverlay.classList.remove('show');
+    dsOverlay.setAttribute('aria-hidden','true');
+  }
+
+  function requestDeepSeek(text,options){
+    options=options||{};
+    text=String(text||'').trim();
+    if(!text)return false;
+    openDeepSeekPanel(false);
+    if(DS.busy){toast('DeepSeek 正在生成，请稍候');return false;}
+    if(!AUTH.user){
+      ensureAuth(function(){requestDeepSeek(text,options);});
+      return false;
+    }
+    DS.error='';
+    DS.messages.push({role:'user',content:text});
+    DS.busy=true;
+    var epoch=DS.epoch;
+    var agent=S.agents.deepseek;
+    setStatus(agent,'working','DeepSeek 生成中');
+    pushAgentLog('deepseek','调用 DeepSeek API：'+text.slice(0,80));
+    addLog('DeepSeek 正在生成：'+text.slice(0,80));
+    renderDeepSeekMessages();
+    var history=DS.messages.slice(-12).map(function(m){return {role:m.role,content:m.content};});
+    apiRequest('/api/deepseek',{method:'POST',body:{messages:history}}).then(function(data){
+      if(epoch!==DS.epoch)return;
+      if(data.quota){AUTH.usage=data.quota;renderAccountUI();updateDeepSeekUsage();}
+      if(dsModel&&data.model)dsModel.textContent='模型：'+data.model;
+      DS.messages.push({role:'assistant',content:String(data.reply||'')});
+      DS.busy=false;
+      if(data.truncated)DS.error='回复达到长度上限，内容可能被截断。';
+      setStatus(agent,'idle','待命中');
+      pushAgentLog('deepseek','已完成回答');
+      addLog('DeepSeek 已完成回答');
+      renderDeepSeekMessages();
+    }).catch(function(err){
+      if(epoch!==DS.epoch)return;
+      var last=DS.messages[DS.messages.length-1];
+      if(last&&last.role==='user')DS.messages.pop();
+      DS.busy=false;
+      setStatus(agent,'idle','待命中');
+      pushAgentLog('deepseek','调用失败：'+(err.message||'未知错误'));
+      addLog('DeepSeek 调用失败：'+(err.message||'未知错误'));
+      if(err&&(err.status===401||err.code==='unauthorized')){
+        AUTH.token=null;AUTH.user=null;AUTH.usage=null;AUTH.loading=false;
+        storeToken('');
+        renderAccountUI();
+        updateDeepSeekUsage();
+        // Do not leave a previous account's conversation in memory or in the next API request.
+        resetDeepSeekConversation(false);
+        DS.error='登录已过期，请重新登录后继续。';
+        renderDeepSeekMessages();
+        pendingAuthAction=function(){requestDeepSeek(text,options);};
+        openAuth('login');
+      }else{
+        DS.error=err.message||'请求失败，请稍后重试';
+        if(options.restoreInput!==false&&dsInput){dsInput.value=text;autoGrowDeepSeekInput();}
+        renderDeepSeekMessages();
+      }
+    });
+    return true;
+  }
+
+  function handleDeepSeekCardClick(){
+    openDeepSeekPanel(false);
+    var full=composeTaskText();
+    if(!full){
+      if(dsInput)setTimeout(function(){dsInput.focus();},40);
+      return;
+    }
+    if(DS.busy){toast('DeepSeek 正在生成，请稍候');return;}
+    ensureAuth(function(){
+      clearMainInput();
+      assign('deepseek',full);
+    });
+  }
+
+  function initDeepSeekUI(){
+    dsOverlay=document.getElementById('dsOverlay');
+    dsMessages=document.getElementById('dsMessages');
+    dsInput=document.getElementById('dsInput');
+    dsSend=document.getElementById('dsSend');
+    dsUsage=document.getElementById('dsUsage');
+    dsModel=document.getElementById('dsModel');
+    dsNew=document.getElementById('dsNew');
+    dsClose=document.getElementById('dsClose');
+    document.getElementById('dsClose').onclick=closeDeepSeekPanel;
+    document.getElementById('dsNew').onclick=function(){
+      if(DS.busy){toast('正在生成，稍后再开始新对话');return;}
+      resetDeepSeekConversation(true);
+      if(dsInput)dsInput.focus();
+    };
+    dsOverlay.addEventListener('click',function(e){if(e.target===dsOverlay)closeDeepSeekPanel();});
+    dsInput.addEventListener('input',autoGrowDeepSeekInput);
+    dsInput.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();dsSend.click();}
+    });
+    document.getElementById('dsForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var text=dsInput.value.trim();
+      if(!text){toast('先输入你的问题');return;}
+      if(DS.busy){toast('DeepSeek 正在生成，请稍候');return;}
+      ensureAuth(function(){
+        if(requestDeepSeek(text,{source:'panel'})){
+          dsInput.value='';
+          autoGrowDeepSeekInput();
+        }
+      });
+    });
+    renderDeepSeekMessages();
+    updateDeepSeekUsage();
+  }
+
   var clock=new THREE.Clock();
   function animate(){
     requestAnimationFrame(animate);
@@ -1239,6 +1876,8 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     });
     try{renderer.render(scene,cam);}catch(e){}
   }
+  initDeepSeekUI();
+  initAuth();
   renderMembers();
   addLog('系统就绪：Nexus 队长已开始巡查');
   animate();

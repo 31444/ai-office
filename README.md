@@ -2,7 +2,7 @@
 
 GitHub Pages 上的 Nexus 前端保持不变；DeepSeek 的调用改由 Cloudflare Worker 代为完成，API Key 只保存在 Worker Secret 中，永远不会上传到前端或 GitHub。
 
-> 当前交付的是**已改好但尚未由你上传/部署的源码包**。项目里不包含任何真实 DeepSeek Key、Cloudflare 凭据或真实注册邀请码。
+> 当前线上状态（2026-12-29）：前端在 GitHub Pages，Worker 已部署在 <https://nexus-api.agent-nxs.workers.dev>，`config.js` 已指向该地址；D1 的 `users`、`sessions`、`usage_daily`、`rate_limits` 表已就绪，`DB` 绑定正常；注册邀请码 Secret 已配置（由管理员另行提供，不在仓库中）。**目前唯一未配置的是 DeepSeek API Key**：没有它时注册、登录和额度面板可用，点击发送会提示“DeepSeek 服务尚未完成配置”。
 
 ## 现在点击 DeepSeek 卡片会发生什么
 
@@ -41,71 +41,56 @@ Cloudflare Worker（nexus-api，代码在 worker/）
 
 完整的威胁模型、上线前清单和当前仍未实现的项（邮箱验证、密码找回、管理员后台、支付等）见 [SECURITY.md](SECURITY.md)。
 
-## 你需要完成的部署步骤
+## 当前部署与后续操作
 
-### 第一步：部署 Cloudflare Worker（必须先做）
+Worker、D1 和注册邀请码已经完成部署，**不需要重新建库或重新部署**。剩下要做的是配置 DeepSeek Key，然后在手机上验收。
 
-详细命令见 [worker/README.md](worker/README.md)，核心步骤：
+### 1. 配置 DeepSeek API Key
+
+到 <https://platform.deepseek.com/api_keys> 创建并充值。**不要把 Key 发到聊天、前端代码或 GitHub**，只保存为 Worker Secret。二选一：
+
+- **Cloudflare 控制台**：Workers & Pages → `nexus-api` → Settings → Variables and Secrets → Add → Secret，名称填 `DEEPSEEK_API_KEY`；
+- **或命令行**（在本目录执行）：
 
 ```bash
 cd worker
 pnpm install
 pnpm exec wrangler login
-pnpm exec wrangler d1 create nexus-office
-# 把输出的 database_id 填进 worker/wrangler.toml
-pnpm exec wrangler d1 migrations apply nexus-office --remote
-pnpm exec wrangler secret put SIGNUP_INVITE_CODE
 pnpm exec wrangler secret put DEEPSEEK_API_KEY
+```
+
+保存后不需要改代码或重建 D1，下一次请求会直接使用新的 Secret。没有 Key 时注册、登录、额度和页面仍然可用，接口会安全地返回“服务尚未完成配置”。
+
+### 2. 手机端验收
+
+1. 在 iPhone Safari 打开或刷新 <https://31444.github.io/ai-office/>；已安装 PWA 的话先关闭再打开，并刷新一次，让新版 Service Worker 更新。
+2. 首次使用先注册：邮箱、至少 10 位密码、邀请码（邀请码由管理员另行提供，不在仓库里）。
+3. 输入框为空时点 DeepSeek 卡片，应打开对话面板；输入框有文字时点卡片，应直接发送并在面板中显示回复。
+4. 退出登录后再点 DeepSeek 卡片，应先弹出登录窗口，登录成功后继续刚才的动作。
+5. 如果仍显示旧界面，可清除该站点的网站数据后重新打开，或确认 GitHub Pages 已发布最新提交。
+
+当前 Worker 只有 `workers.dev` 地址。若手机所在网络无法访问该域名，请开启 VPN，或给 Worker 绑定一个已接入 Cloudflare 的域名（同时更新 `config.js`、`ALLOWED_ORIGINS` 和 `index.html` 的 `connect-src`）。
+
+### 3. 以后更新 Worker
+
+```bash
+cd worker
+pnpm install
 pnpm exec wrangler deploy
 ```
 
-最后两步中，邀请码可以先用密码管理器生成一个随机字符串；DeepSeek Key 现在没有也可以先跳过，Worker 仍可部署，注册/登录/额度可用；申请到 Key 后再执行 `pnpm exec wrangler secret put DEEPSEEK_API_KEY` 即可，不需要改代码。
+`worker/wrangler.toml` 已填好真实的 D1 编号和 `DB` 绑定。`DEEPSEEK_API_KEY` 和 `SIGNUP_INVITE_CODE` 只能用 `wrangler secret put <名称>` 修改或轮换，不要写进 `wrangler.toml`，也不要提交到 Git。完整部署与维护参考见 [worker/README.md](worker/README.md)。
 
-部署成功后会得到 `https://nexus-api.<你的子域>.workers.dev`。
+### 4. 以后更新前端
 
-### 第二步：把 Worker 地址写进前端配置
-
-编辑本包的 `config.js`：
-
-```js
-window.NEXUS_CONFIG = Object.freeze({
-  apiBase: "https://nexus-api.<你的子域>.workers.dev",
-  requestTimeoutMs: 75000
-});
-```
-
-这里只能放公开的 Worker 地址，**千万不要放 DeepSeek Key**。
-
-### 第三步：用 GitHub 网页上传
-
-在 `31444/ai-office` 仓库中，用 **Add file → Upload files**（或把文件拖入上传区）上传本包里的以下内容，保持目录层级：
-
-```
-index.html
-config.js
-sw.js
-three.min.js
-.gitignore
-README.md
-SECURITY.md
-worker/          （整个 worker 文件夹）
-```
-
-提交后等待 GitHub Pages 自动构建（通常 1–2 分钟）。然后手机上访问 <https://31444.github.io/ai-office/>，建议把已安装的 PWA 关闭再重新打开一次，让新版 Service Worker 生效。
-
-**注意：**
-
-- 不要把 `worker/.dev.vars`、`worker/.wrangler/`、`node_modules/` 上传到 GitHub；本包已经排除了它们。
-- 先部署 Worker 并填好 `config.js` 再上传前端，否则线上页面会显示“服务端地址未配置或返回异常”。
-- GitHub 上传界面可能会隐藏以 `.` 开头的文件；`.gitignore` 只是防止误提交的辅助项，不传也不影响运行，但不要上传任何密钥文件。
-- 如果以后使用自定义 Worker 域名，还需要把该域名加入 `index.html` 的 `connect-src` CSP；使用 `workers.dev` 时已由 `https://*.workers.dev` 覆盖。
+直接修改文件并推送到本仓库，GitHub Pages 会自动更新；不需要再手工上传。更新后若手机仍加载旧缓存，关闭并重新打开 PWA。
 
 ## 文件说明
 
 | 路径 | 说明 |
 |---|---|
 | `index.html` | 单页 PWA：原有 3D 办公室、登录/注册弹窗、DeepSeek 对话面板、安全请求封装。 |
-| `config.js` | 公开前端配置，只填写 Worker 地址；先在本地留空，部署后填。 |
+| `config.js` | 公开前端配置，已填写真实 Worker 地址；其中没有任何密钥。 |
 | `sw.js` | 更新后的离线壳缓存，不缓存 API 与跨域响应。 |
 | `three.min.js` | 从仓库原始 webarchive 中恢复出来的真实 Three.js r158 构建（原文件实际是 Safari 网页归档，不能作为脚本运行）；现在从本地加载，不依赖 CDN。 |
 | `worker/` | Cloudflare Worker 源码、D1 迁移、Wrangler 配置、安全测试、部署文档。 |
@@ -114,10 +99,11 @@ worker/          （整个 worker 文件夹）
 
 ## 验证情况
 
-- **Cloudflare Worker 真实运行时**：在本地 `workerd + D1` 上完成 HTTP 联调，注册、登录、CORS、DeepSeek Mock 调用、用量回写、第 4 次请求触发配额、登出都通过。
+- **线上 Worker**：健康检查、CORS 预检、邀请码注册、登录态查询、未配置 Key 时安全失败、登出、会话失效全部通过；临时测试账号已删除。
 - **自动化测试**：`worker/test/worker.test.mjs` 共 16 项通过，覆盖密码/会话哈希、邀请码、限流、上游失败退款、密钥不泄露和配额。
+- **本地真实运行时**：在 `workerd + D1` 上完成 HTTP 联调，注册、登录、CORS、DeepSeek Mock 调用、用量回写、配额拦截和登出都通过。
 - **前端静态检查**：4 段内联脚本语法无误、无重复 id、无内联事件属性、CSP 存在、Three.js 本地文件可定义 `THREE`（r158）。
-- **尚未完成**：本地无头浏览器端到端自动化在修复 Three.js 前被环境权限拒绝，尚未重新执行；真实 DeepSeek API 也尚未用真实 Key 调用（目前没有 Key）。因此上线前请在手机上实际走一遍“注册 → 登录 → 点 DeepSeek 卡片 → 看到回复 → 用完额度/失败提示”的流程。
+- **尚未完成**：真实 DeepSeek API 尚未用真实 Key 调用（目前没有 Key）；手机 Safari/PWA 的实际体验还需你在手机上验收。
 
 ## 已知限制
 
@@ -126,3 +112,4 @@ worker/          （整个 worker 文件夹）
 - 没有邮箱验证、密码找回、管理员后台、支付或用户级额度管理；当前是邀请制最小可用版本，公开面向客户前建议先按 [SECURITY.md](SECURITY.md) 的清单补齐。
 - 对话不在服务端持久化；刷新页面或退出登录会清空面板里的会话。DeepSeek 的回复按普通文本显示，不执行 Markdown/HTML。
 - Kimi、豆包、WorkBuddy 以及 Nexus 派给它们的任务仍是原来的演示逻辑，只有 DeepSeek 使用真实 API。
+- Worker 目前只有 `workers.dev` 地址，没有自定义域名；个别网络可能无法直连，届时需要 VPN 或自定义域名。

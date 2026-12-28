@@ -46,12 +46,14 @@
 - **分布式滥用防护**：每用户配额和登录限流已落 D1；面向大规模攻击可再加 Cloudflare WAF/Rate Limiting、Turnstile 和多区域监控。
 - **Cloudflare 套餐**：PBKDF2 会消耗 Worker CPU，若 Free 套餐触发 CPU 限制，应升级 Workers Paid；不要把迭代次数降到不安全的水平。
 
-## 上线检查清单
+## 上线检查清单（截至 2026-12-29）
 
-- [ ] `worker/wrangler.toml` 已填真实 D1 `database_id`，`ALLOWED_ORIGINS` 是实际前端 Origin。
-- [ ] `DEEPSEEK_API_KEY`、`SIGNUP_INVITE_CODE` 已用 `wrangler secret put` 配置，未写入任何提交文件。
-- [ ] `wrangler d1 migrations apply nexus-office --remote` 已成功。
-- [ ] `config.js` 的 `apiBase` 已填实际 Workers 地址，且 `https://31444.github.io/ai-office/` 可以注册、登录、点击 DeepSeek 并看到回复。
+- [x] `worker/wrangler.toml` 已填真实 D1 `database_id`（`ai-office-db`），`ALLOWED_ORIGINS` 是实际前端 Origin `https://31444.github.io`。
+- [x] 线上 Worker 的 D1 绑定名为 `DB`，四张业务表已存在；已用生产接口验证注册、登录态和登出。
+- [x] `SIGNUP_INVITE_CODE` 已用 `wrangler secret put` 配置，未写入任何提交文件；邀请码由管理员另行保存。
+- [x] `config.js` 的 `apiBase` 已填实际 Workers 地址 `https://nexus-api.agent-nxs.workers.dev`。
+- [ ] `DEEPSEEK_API_KEY` 尚未配置；这是目前唯一的上线阻塞。配置后真实 DeepSeek 调用才会启用。
+- [ ] 配置 Key 后，用普通用户账号验证“点击 DeepSeek 卡片 → 收到真实回复”。
+- [ ] 配置 Key 后，验证额度耗尽后的提示与输入恢复。
 - [ ] 手机 Safari/PWA 首次打开后刷新一次，确认 Service Worker 缓存已更新到新版本。
-- [ ] 用普通用户账号验证额度耗尽后的提示与输入恢复。
 - [ ] 确认 GitHub 仓库没有 `.dev.vars`、真实 Key、真实邀请码或 `node_modules`。

@@ -5,8 +5,8 @@ workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "nexus-office"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_name = "ai-office-db"
+database_id = "bb36142e-171f-428e-90f3-c82956dce472"
 migrations_dir = "migrations"
 
 [vars]
