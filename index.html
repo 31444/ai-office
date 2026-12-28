@@ -66,9 +66,35 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 .quick button{flex:0 0 auto;border:1px solid rgba(31,79,168,.16);background:rgba(238,246,255,.95);color:#1f4fa8;border-radius:999px;padding:5px 10px;font-size:10px}
-.input-row{display:flex;gap:7px}
-.input-row input{flex:1;border:1px solid rgba(31,79,168,.18);border-radius:10px;padding:10px 12px;font-size:15px;outline:none;background:#fff;-webkit-appearance:none;min-width:0;color:#1b2b45}
-.input-row button{background:#1f6feb;color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:13px;font-weight:700}
+
+.input-row{display:flex;align-items:center;gap:6px}
+.input-row input{
+  flex:1;border:1px solid rgba(31,79,168,.18);border-radius:999px;
+  padding:10px 14px;font-size:15px;outline:none;background:#fff;
+  -webkit-appearance:none;min-width:0;color:#1b2b45;
+}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid rgba(31,79,168,.16);
+  background:#fff;color:#1f6feb;
+  display:grid;place-items:center;flex-shrink:0;padding:0;
+  font-size:18px;line-height:1;
+}
+.icon-btn:active{transform:scale(.94);background:#eef4ff}
+.icon-btn.recording{background:#1f6feb;color:#fff;transform:scale(1.06)}
+.send-btn{
+  width:38px;height:38px;border-radius:50%;
+  border:none;background:#1f6feb;color:#fff;
+  display:grid;place-items:center;flex-shrink:0;padding:0;
+  font-size:18px;line-height:1;
+}
+.send-btn:active{transform:scale(.94);background:#1760d0}
+.icon-btn svg,.send-btn svg{width:18px;height:18px;display:block}
+
+.attach-bar{display:none;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+.attach-bar.show{display:flex}
+.attach-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(238,246,255,.95);border:1px solid rgba(31,79,168,.16);border-radius:999px;padding:3px 8px;font-size:10px;color:#1f4fa8}
+.attach-chip button{border:none;background:transparent;color:#1f4fa8;font-weight:800;padding:0 2px}
 
 .toast{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%) translateY(16px);background:rgba(31,79,168,.92);color:#fff;padding:8px 14px;border-radius:999px;font-size:11px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -106,10 +132,29 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
         <button data-q="总结一下这篇文章的要点">总结要点</button>
         <button data-q="把这份数据做成表格">做表格</button>
       </div>
+      <div class="attach-bar" id="attachBar"></div>
       <div class="input-row">
+        <button id="voiceBtn" class="icon-btn" title="长按说话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v3"/>
+          </svg>
+        </button>
         <input id="taskInput" placeholder="输入任务，Nexus 队长自动分派"/>
-        <button id="sendBtn">派活</button>
+        <button id="fileBtn" class="icon-btn" title="上传">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <button id="sendBtn" class="send-btn" title="派活">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5"/>
+            <path d="M5 12l7-7 7 7"/>
+          </svg>
+        </button>
       </div>
+      <input type="file" id="fileInput" accept="image/*,.txt,.md,.json,.csv,.pdf" style="display:none"/>
     </div>
   </div>
 </div>
@@ -160,7 +205,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     {id:'workbuddy',name:'WorkBuddy',role:'办公搭子 · 文档表格',color:0x2aa37a,letter:'W',hex:'#1e9b72',skill:'office',logo:'./logo-workbuddy.png'}
   ];
   var ROUTE={code:'deepseek',longtext:'kimi',chat:'doubao',office:'workbuddy'};
-  var S={selected:null,agents:{},logs:[]};
+  var S={selected:null,agents:{},logs:[],attachments:[]};
   AGENTS.forEach(function(a){
     S.agents[a.id]=Object.assign({},a,{
       status:a.id==='nexus'?'walking':'idle',
@@ -348,10 +393,8 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   function openApp(id){
     var t=TARGETS[id];
     if(!t||!t.web)return;
-    // 新窗口/新标签打开，不离开当前页面
     var w=window.open(t.web,'_blank','noopener');
     if(!w){
-      // 弹窗被拦截时用新标签兜底，但当前页仍保留
       var a=document.createElement('a');
       a.href=t.web;a.target='_blank';a.rel='noopener';
       document.body.appendChild(a);a.click();
@@ -375,12 +418,10 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
       var img=d.querySelector('.avatar img');
       if(img) safeImgFallback(img,a.letter);
       d.onclick=function(){
-        // 即时反馈
         S.selected=a.id;
         renderMembers();
         toast('正在打开 '+a.name);
         if(a.id!=='nexus'){
-          // 延迟一点，让按压缩放/高亮先看到
           setTimeout(function(){ openApp(a.id); }, 180);
         }
       };
@@ -393,9 +434,158 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   var tTimer;function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(function(){toastEl.classList.remove('show');},1800);}
   document.getElementById('logExpand').onclick=function(){logModal.classList.add('show');};
   document.getElementById('logModalClose').onclick=function(){logModal.classList.remove('show');};
-  document.getElementById('sendBtn').onclick=function(){var i=document.getElementById('taskInput'),v=i.value.trim();if(!v)return toast('先输入任务');route(v);i.value='';};
-  document.getElementById('taskInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('sendBtn').click();});
   Array.prototype.forEach.call(document.querySelectorAll('.quick button'),function(b){b.onclick=function(){document.getElementById('taskInput').value=b.dataset.q;document.getElementById('sendBtn').click();};});
+
+  /* 附件 */
+  function renderAttachments(){
+    var bar=document.getElementById('attachBar');
+    bar.innerHTML='';
+    if(!S.attachments.length){bar.classList.remove('show');return;}
+    bar.classList.add('show');
+    S.attachments.forEach(function(f,i){
+      var chip=document.createElement('span');
+      chip.className='attach-chip';
+      chip.innerHTML='<span>'+f.name+'</span><button data-i="'+i+'">×</button>';
+      chip.querySelector('button').onclick=function(){
+        S.attachments.splice(i,1);renderAttachments();
+      };
+      bar.appendChild(chip);
+    });
+  }
+
+  document.getElementById('fileBtn').onclick=function(){
+    document.getElementById('fileInput').click();
+  };
+  document.getElementById('fileInput').onchange=function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]);
+    files.forEach(function(file){
+      var item={name:file.name,size:file.size,type:file.type,text:''};
+      if(file.type.indexOf('text')===0||/\.(txt|md|json|csv)$/i.test(file.name)){
+        var reader=new FileReader();
+        reader.onload=function(){
+          item.text=String(reader.result||'').slice(0,20000);
+        };
+        reader.readAsText(file);
+      }
+      S.attachments.push(item);
+    });
+    renderAttachments();
+    e.target.value='';
+  };
+
+  /* ===== 语音输入：长按识别，不支持时引导键盘麦克风 ===== */
+  var voiceBtn=document.getElementById('voiceBtn');
+  var recognition=null;
+  var voiceSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  var pressTimer=null, recording=false, longPressFired=false;
+
+  function guideKeyboardMic(){
+    toast('当前浏览器不支持网页语音，请点键盘右下角麦克风');
+    var input=document.getElementById('taskInput');
+    input.focus();
+  }
+
+  function startVoice(){
+    if(!voiceSupported){
+      guideKeyboardMic();
+      return;
+    }
+    if(recognition)return;
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    recognition=new SR();
+    recognition.lang='zh-CN';
+    recognition.interimResults=true;
+    recognition.continuous=true;
+    recognition.maxAlternatives=1;
+    recognition.onresult=function(ev){
+      var text='';
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        text+=ev.results[i][0].transcript;
+      }
+      if(text){
+        var input=document.getElementById('taskInput');
+        input.value=text;
+      }
+    };
+    recognition.onerror=function(){
+      toast('语音识别失败，可用键盘麦克风');
+      recording=false;
+      voiceBtn.classList.remove('recording');
+      recognition=null;
+    };
+    recognition.onend=function(){
+      recording=false;
+      voiceBtn.classList.remove('recording');
+      recognition=null;
+    };
+    try{
+      recognition.start();
+      recording=true;
+      voiceBtn.classList.add('recording');
+      toast('正在听…松开发送');
+    }catch(e){
+      guideKeyboardMic();
+    }
+  }
+
+  function stopVoice(){
+    if(recognition){
+      try{recognition.stop();}catch(e){}
+    }
+    recording=false;
+    voiceBtn.classList.remove('recording');
+  }
+
+  function onVoicePressStart(){
+    longPressFired=false;
+    pressTimer=setTimeout(function(){
+      longPressFired=true;
+      startVoice();
+    },260);
+  }
+  function onVoicePressEnd(){
+    clearTimeout(pressTimer);
+    if(longPressFired){
+      stopVoice();
+    }else{
+      guideKeyboardMic();
+    }
+  }
+
+  voiceBtn.addEventListener('touchstart',function(e){
+    e.preventDefault();
+    onVoicePressStart();
+  },{passive:false});
+  voiceBtn.addEventListener('touchend',function(e){
+    e.preventDefault();
+    onVoicePressEnd();
+  },{passive:false});
+  voiceBtn.addEventListener('touchcancel',function(){
+    clearTimeout(pressTimer);
+    if(recording)stopVoice();
+  });
+  voiceBtn.addEventListener('mousedown',onVoicePressStart);
+  voiceBtn.addEventListener('mouseup',onVoicePressEnd);
+  voiceBtn.addEventListener('mouseleave',function(){
+    clearTimeout(pressTimer);
+    if(recording)stopVoice();
+  });
+
+  document.getElementById('sendBtn').onclick=function(){
+    var i=document.getElementById('taskInput'),v=i.value.trim();
+    if(!v&&!S.attachments.length)return toast('先输入任务或上传文件');
+    var full=v;
+    if(S.attachments.length){
+      full+='\n\n附件：\n'+S.attachments.map(function(f){
+        return '- '+f.name+(f.text?'\n'+f.text:'');
+      }).join('\n');
+    }
+    route(full);
+    i.value='';
+    S.attachments=[];
+    renderAttachments();
+  };
+  document.getElementById('taskInput').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('sendBtn').click();});
 
   function bindTap(el,fn){var moved=false;el.addEventListener('touchstart',function(){moved=false;},{passive:true});el.addEventListener('touchmove',function(){moved=true;},{passive:true});el.addEventListener('touchend',function(e){if(!moved){e.preventDefault();fn();}},{passive:false});el.addEventListener('click',fn);}
 
