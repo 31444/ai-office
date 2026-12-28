@@ -1,0 +1,29 @@
+name = "nexus-api"
+main = "src/index.js"
+compatibility_date = "2026-12-28"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nexus-office"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+# 生产环境改成你的前端实际来源（可逗号分隔多个）。不要写 "*"。
+ALLOWED_ORIGINS = "https://31444.github.io"
+DEEPSEEK_MODEL = "deepseek-flash"
+DEEPSEEK_THINKING = "disabled"
+DEEPSEEK_MAX_TOKENS = "1024"
+DAILY_REQUEST_LIMIT = "30"
+DAILY_TOKEN_LIMIT = "120000"
+SESSION_TTL_DAYS = "30"
+DEEPSEEK_TIMEOUT_MS = "60000"
+
+# 以下内容不要写进 wrangler.toml，使用 `wrangler secret put` 配置：
+# - DEEPSEEK_API_KEY：DeepSeek 官方 API Key，仅保存在 Worker Secret。
+# - SIGNUP_INVITE_CODE：注册邀请码；不配置则关闭注册。
+# 可选变量：DEEPSEEK_SYSTEM_PROMPT、DEEPSEEK_API_BASE（仅测试用）、PBKDF2_ITERATIONS。
+
+[observability]
+enabled = true
