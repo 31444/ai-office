@@ -3,18 +3,24 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
-<title>AI Office · iOS</title>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AI Office"/>
+<meta name="theme-color" content="#7a5c3e"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="apple-touch-icon" href="./icon.png"/>
+<title>AI Office</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC",sans-serif;background:#ece5d8;color:#3a2e22;user-select:none;overscroll-behavior:none}
 #app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 #stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#f7f0e3,#e2d5c0);touch-action:none}
-canvas{display:block;touch-action:none}
-#err{position:absolute;left:10px;right:10px;top:48px;z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:8px 10px;border-radius:8px;display:none;white-space:pre-wrap;line-height:1.4}
-.topbar{position:absolute;top:8px;left:10px;right:10px;z-index:10;display:flex;gap:6px;pointer-events:none}
-.topbar>*{pointer-events:auto}
-.brand{font-size:12px;font-weight:800;color:#5a4530;margin-right:auto;background:rgba(255,255,255,.75);padding:5px 9px;border-radius:999px}
-.pill{background:rgba(255,255,255,.85);border:1px solid rgba(120,90,60,.18);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:700}
+canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1}
+#err{position:absolute;left:10px;right:10px;top:70px;z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:8px 10px;border-radius:8px;display:none;white-space:pre-wrap;line-height:1.4}
+.topbar{position:absolute;top:12px;left:10px;right:10px;z-index:50;display:flex;gap:6px;pointer-events:none}
+.topbar>*{pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.brand{font-size:12px;font-weight:800;color:#5a4530;margin-right:auto;background:rgba(255,255,255,.8);padding:8px 12px;min-height:36px;display:inline-flex;align-items:center;border-radius:999px}
+.pill{background:rgba(255,255,255,.9);border:1px solid rgba(120,90,60,.18);border-radius:999px;padding:10px 14px;min-height:36px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .pill.active{background:#7a5c3e;color:#fff}
 .panel{background:#f8f3ea;border-top:1px solid rgba(120,90,60,.14);display:flex;flex-direction:column;max-height:44dvh;flex-shrink:0}
 .members-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 10px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -37,7 +43,7 @@ canvas{display:block;touch-action:none}
 .input-row input{flex:1;border:1.5px solid rgba(120,90,60,.22);border-radius:10px;padding:10px 12px;font-size:15px;outline:none;background:#fdfaf5;-webkit-appearance:none;min-width:0}
 .input-row button{background:#7a5c3e;color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:13px;font-weight:700;flex-shrink:0}
 .logs{padding:7px 12px;max-height:52px;overflow-y:auto;background:#fdfaf5;border-top:1px solid rgba(120,90,60,.08);font-size:10px;color:#7a6a55;line-height:1.45}
-.toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(40,30,20,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:86%;text-align:center}
+.toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(40,30,20,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:86%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -69,14 +75,22 @@ canvas{display:block;touch-action:none}
     </div>
   </div>
 </div>
+
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  });
+}
+</script>
 <script>
 (function(){
   var errEl=document.getElementById('err');
   function showErr(msg){errEl.style.display='block';errEl.textContent=msg;}
   window.addEventListener('error',function(e){showErr('脚本错误：'+(e.message||e.error));});
 
-  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请检查网络或 CDN 是否可访问');return;}
+  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请检查网络或 CDN');return;}
 
   var AGENTS=[
     {id:'muse',name:'Muse 队长',role:'统筹派活 · 盯全场',color:0xf5b942,hex:'#f5b942',letter:'M',skill:'orchestrate'},
@@ -106,7 +120,6 @@ canvas{display:block;touch-action:none}
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
 
-  // 手动轨道控制（不依赖 OrbitControls）
   var orbit={theta:Math.PI/4,phi:Math.PI/3.4,dist:21,target:new THREE.Vector3(0,1,0)};
   function updateCamera(){
     camera.position.set(
@@ -118,7 +131,7 @@ canvas{display:block;touch-action:none}
   }
   updateCamera();
 
-  var drag=false,lastX=0,lastY=0,pinchDist=0;
+  var drag=false,lastX=0,lastY=0;
   renderer.domElement.addEventListener('pointerdown',function(e){drag=true;lastX=e.clientX;lastY=e.clientY;});
   renderer.domElement.addEventListener('pointermove',function(e){
     if(!drag)return;
@@ -352,8 +365,19 @@ canvas{display:block;touch-action:none}
     }
   });
 
-  document.getElementById('btnTopView').onclick=function(){orbit.theta=Math.PI/4;orbit.phi=Math.PI/3.4;orbit.dist=21;orbit.target.set(0,1,0);updateCamera();};
-  document.getElementById('btnInspect').onclick=function(){var m=state.agents.muse.mesh;orbit.target.copy(m.position).setY(1);orbit.dist=12;updateCamera();};
+  function bindTap(el,fn){
+    var moved=false;
+    el.addEventListener('touchstart',function(){moved=false;},{passive:true});
+    el.addEventListener('touchmove',function(){moved=true;},{passive:true});
+    el.addEventListener('touchend',function(e){if(!moved){e.preventDefault();fn();}},{passive:false});
+    el.addEventListener('click',fn);
+  }
+  bindTap(document.getElementById('btnTopView'),function(){
+    orbit.theta=Math.PI/4;orbit.phi=Math.PI/3.4;orbit.dist=21;orbit.target.set(0,1,0);updateCamera();
+  });
+  bindTap(document.getElementById('btnInspect'),function(){
+    var m=state.agents.muse.mesh;orbit.target.copy(m.position).setY(1);orbit.dist=12;updateCamera();
+  });
 
   var clock=new THREE.Clock();
   function animate(){
