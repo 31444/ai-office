@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="AI Office"/>
 <meta name="theme-color" content="#7a5c3e"/>
 <link rel="manifest" href="./manifest.json"/>
@@ -12,17 +12,17 @@
 <title>AI Office</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;width:100%;overflow:hidden;font-family:-apple-system,"PingFang SC",sans-serif;background:#ece5d8;color:#3a2e22;user-select:none;overscroll-behavior:none}
-#app{display:flex;flex-direction:column;height:100dvh;width:100%;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#ece5d8}
-#stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#f7f0e3,#e2d5c0);touch-action:none;overflow:hidden}
+html,body{height:100%;width:100%;margin:0;padding:0;overflow:hidden;font-family:-apple-system,"PingFang SC",sans-serif;background:#ece5d8;color:#3a2e22;user-select:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;padding:0;background:#ece5d8}
+#stage{flex:1;position:relative;min-height:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:radial-gradient(circle at 50% 30%,#f7f0e3,#e2d5c0);touch-action:none;overflow:hidden}
 canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1;width:100%;height:100%}
-#err{position:absolute;left:10px;right:10px;top:70px;z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:8px 10px;border-radius:8px;display:none;white-space:pre-wrap;line-height:1.4}
+#err{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 58px);z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:8px 10px;border-radius:8px;display:none;white-space:pre-wrap;line-height:1.4}
 .topbar{position:absolute;top:12px;left:10px;right:10px;z-index:50;display:flex;gap:6px;pointer-events:none}
 .topbar>*{pointer-events:auto;-webkit-tap-highlight-color:transparent}
 .brand{font-size:12px;font-weight:800;color:#5a4530;margin-right:auto;background:rgba(255,255,255,.8);padding:8px 12px;min-height:36px;display:inline-flex;align-items:center;border-radius:999px}
 .pill{background:rgba(255,255,255,.9);border:1px solid rgba(120,90,60,.18);border-radius:999px;padding:10px 14px;min-height:36px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .pill.active{background:#7a5c3e;color:#fff}
-.panel{background:#f8f3ea;border-top:1px solid rgba(120,90,60,.14);display:flex;flex-direction:column;max-height:44dvh;flex-shrink:0}
+.panel{background:#f8f3ea;border-top:1px solid rgba(120,90,60,.14);display:flex;flex-direction:column;max-height:46dvh;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
 .members-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 10px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .members-scroll::-webkit-scrollbar{display:none}
 .member{flex:0 0 auto;width:128px;background:#fff;border:1.5px solid rgba(120,90,60,.12);border-radius:14px;padding:9px;display:flex;flex-direction:column;gap:5px}
@@ -43,7 +43,7 @@ canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1;width
 .input-row input{flex:1;border:1.5px solid rgba(120,90,60,.22);border-radius:10px;padding:10px 12px;font-size:15px;outline:none;background:#fdfaf5;-webkit-appearance:none;min-width:0}
 .input-row button{background:#7a5c3e;color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:13px;font-weight:700;flex-shrink:0}
 .logs{padding:7px 12px;max-height:52px;overflow-y:auto;background:#fdfaf5;border-top:1px solid rgba(120,90,60,.08);font-size:10px;color:#7a6a55;line-height:1.45}
-.toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(40,30,20,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:86%;text-align:center}
+.toast{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%) translateY(16px);background:rgba(40,30,20,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:86%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
