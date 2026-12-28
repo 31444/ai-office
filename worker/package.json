@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "deploy": "wrangler deploy",
-    "db:migrate:local": "wrangler d1 migrations apply nexus-office --local",
-    "db:migrate:remote": "wrangler d1 migrations apply nexus-office --remote",
+    "db:migrate:local": "wrangler d1 migrations apply ai-office-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ai-office-db --remote",
     "tail": "wrangler tail",
     "test": "node test/worker.test.mjs"
   },
