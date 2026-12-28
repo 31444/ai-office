@@ -12,10 +12,10 @@
 <title>AI Office</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC",sans-serif;background:#ece5d8;color:#3a2e22;user-select:none;overscroll-behavior:none}
-#app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-#stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#f7f0e3,#e2d5c0);touch-action:none}
-canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1}
+html,body{height:100%;width:100%;overflow:hidden;font-family:-apple-system,"PingFang SC",sans-serif;background:#ece5d8;color:#3a2e22;user-select:none;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100dvh;width:100%;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#ece5d8}
+#stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#f7f0e3,#e2d5c0);touch-action:none;overflow:hidden}
+canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1;width:100%;height:100%}
 #err{position:absolute;left:10px;right:10px;top:70px;z-index:99;background:#c0392b;color:#fff;font-size:11px;padding:8px 10px;border-radius:8px;display:none;white-space:pre-wrap;line-height:1.4}
 .topbar{position:absolute;top:12px;left:10px;right:10px;z-index:50;display:flex;gap:6px;pointer-events:none}
 .topbar>*{pointer-events:auto;-webkit-tap-highlight-color:transparent}
@@ -69,14 +69,14 @@ canvas{display:block;touch-action:none;position:absolute;inset:0;z-index:1}
         <button data-q="把这份数据做成表格">做表格</button>
       </div>
       <div class="input-row">
-        <input id="taskInput" placeholder="输入任务，Muse 队长自动分派"/>
+        <input id="taskInput" placeholder="输入任务，Nexus 队长自动分派"/>
         <button id="sendBtn">派活</button>
       </div>
     </div>
   </div>
 </div>
 
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="./three.min.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
@@ -88,12 +88,16 @@ if ('serviceWorker' in navigator) {
 (function(){
   var errEl=document.getElementById('err');
   function showErr(msg){errEl.style.display='block';errEl.textContent=msg;}
-  window.addEventListener('error',function(e){showErr('脚本错误：'+(e.message||e.error));});
+  window.addEventListener('error',function(e){
+    var msg=e.message||'';
+    if(msg==='Script error.'||!msg)return;
+    showErr('脚本错误：'+msg);
+  });
 
-  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请检查网络或 CDN');return;}
+  if(typeof THREE==='undefined'){showErr('Three.js 加载失败：请确认 three.min.js 已上传');return;}
 
   var AGENTS=[
-    {id:'muse',name:'Muse 队长',role:'统筹派活 · 盯全场',color:0xf5b942,hex:'#f5b942',letter:'M',skill:'orchestrate'},
+    {id:'nexus',name:'Nexus 队长',role:'统筹派活 · 盯全场',color:0xf5b942,hex:'#f5b942',letter:'N',skill:'orchestrate'},
     {id:'deepseek',name:'DeepSeek',role:'推理与代码',color:0x2d6cdf,hex:'#2d6cdf',letter:'D',skill:'code'},
     {id:'kimi',name:'Kimi',role:'长文本 · 资料分析',color:0x7b4fd6,hex:'#7b4fd6',letter:'K',skill:'longtext'},
     {id:'doubao',name:'豆包',role:'中文日常助手',color:0xe05a4f,hex:'#e05a4f',letter:'豆',skill:'chat'},
@@ -103,7 +107,7 @@ if ('serviceWorker' in navigator) {
 
   var state={selected:null,agents:{},logs:[]};
   AGENTS.forEach(function(a){
-    state.agents[a.id]={...a,status:a.id==='muse'?'walking':'idle',currentTask:a.id==='muse'?'全场巡查中':'待命',mesh:null,homePos:new THREE.Vector3(),walkAngle:Math.random()*Math.PI*2,bobSeed:Math.random()*10};
+    state.agents[a.id]={...a,status:a.id==='nexus'?'walking':'idle',currentTask:a.id==='nexus'?'全场巡查中':'待命',mesh:null,homePos:new THREE.Vector3(),walkAngle:Math.random()*Math.PI*2,bobSeed:Math.random()*10};
   });
 
   var stage=document.getElementById('stage');
@@ -277,7 +281,7 @@ if ('serviceWorker' in navigator) {
 
   AGENTS.forEach(function(a){
     var s=state.agents[a.id];var m=createAgent(a);s.mesh=m;
-    if(a.id==='muse'){m.position.set(.5,0,.2);s.homePos.set(.5,0,.2);}
+    if(a.id==='nexus'){m.position.set(.5,0,.2);s.homePos.set(.5,0,.2);}
     else m.position.copy(s.homePos);
     scene.add(m);
   });
@@ -305,10 +309,10 @@ if ('serviceWorker' in navigator) {
     else if(/总结|长文|文章|论文|资料/i.test(text))skill='longtext';
     else if(/表格|文档|周报|纪要|excel/i.test(text))skill='office';
     var id=SKILL_ROUTE[skill];
-    setStatus(state.agents.muse,'working','任务拆解与分派');
-    addLog('Muse 队长拆解任务：'+text);
+    setStatus(state.agents.nexus,'working','任务拆解与分派');
+    addLog('Nexus 队长拆解任务：'+text);
     setTimeout(function(){
-      setStatus(state.agents.muse,'walking','全场巡查中');
+      setStatus(state.agents.nexus,'walking','全场巡查中');
       assignTask(id,text);
     },1200);
   }
@@ -376,7 +380,7 @@ if ('serviceWorker' in navigator) {
     orbit.theta=Math.PI/4;orbit.phi=Math.PI/3.4;orbit.dist=21;orbit.target.set(0,1,0);updateCamera();
   });
   bindTap(document.getElementById('btnInspect'),function(){
-    var m=state.agents.muse.mesh;orbit.target.copy(m.position).setY(1);orbit.dist=12;updateCamera();
+    var m=state.agents.nexus.mesh;orbit.target.copy(m.position).setY(1);orbit.dist=12;updateCamera();
   });
 
   var clock=new THREE.Clock();
@@ -390,7 +394,7 @@ if ('serviceWorker' in navigator) {
         m.rotation.z=.04*Math.sin(t*3+s.bobSeed);
       }else if(s.status==='walking'){
         m.position.y=Math.abs(Math.sin(t*5+s.bobSeed))*.08;
-        if(s.id==='muse'){
+        if(s.id==='nexus'){
           s.walkAngle+=dt*.6;
           m.position.x=.5+Math.cos(s.walkAngle)*3.2;
           m.position.z=.2+Math.sin(s.walkAngle)*2.2;
@@ -407,10 +411,10 @@ if ('serviceWorker' in navigator) {
         m.rotation.y+=(0-m.rotation.y)*.05;
       }
     });
-    renderer.render(scene,camera);
+    try{renderer.render(scene,camera);}catch(err){}
   }
   renderMembers();
-  addLog('系统就绪：Muse 队长已开始巡查');
+  addLog('系统就绪：Nexus 队长已开始巡查');
   animate();
 
   window.addEventListener('resize',function(){
