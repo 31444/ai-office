@@ -11,6 +11,7 @@
 <meta name="referrer" content="no-referrer"/>
 <link rel="manifest" href="./manifest.json"/>
 <link rel="apple-touch-icon" href="./icon.png"/>
+<link rel="icon" href="./icon.png"/>
 <title>Nexus</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -242,8 +243,236 @@ body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .insp
 .ds-note{padding:0 14px 8px;background:#fff;color:#8a9ab0;font-size:9px;line-height:1.5;text-align:center}
 @media(min-width:760px){.ds-overlay{align-items:center;padding:24px}.ds-panel{border-radius:22px;height:min(82dvh,760px)}}
 </style>
+<link rel="stylesheet" href="./login.css"/>
 </head>
-<body class="guest">
+<body class="guest auth-gate">
+
+<div id="authGate" data-state="checking" data-view="login" data-method="email" role="dialog" aria-modal="true" aria-label="登录 Nexus">
+  <svg class="gate-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="gi-wechat" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.3 4.8c-3.9 0-7 2.6-7 5.8 0 1.8 1 3.4 2.6 4.4l-.7 2.4 2.8-1.5c.7.2 1.5.4 2.3.4 3.9 0 7-2.6 7-5.8s-3.1-5.7-7-5.7Z"/>
+        <path d="M15.7 8.4c3.2.2 5.8 2.5 5.8 5.3 0 1.5-.8 2.8-2.1 3.8l.5 2-2.2-1.2c-.6.2-1.2.3-1.9.3-2.6 0-4.9-1.4-5.6-3.4"/>
+        <circle cx="7.3" cy="9.5" r="0.65" fill="currentColor" stroke="none"/>
+        <circle cx="11.3" cy="9.5" r="0.65" fill="currentColor" stroke="none"/>
+      </g>
+    </symbol>
+    <symbol id="gi-phone" viewBox="0 0 24 24">
+      <rect x="6.8" y="2.8" width="10.4" height="18.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.55"/>
+      <path d="M10.6 5.2h2.8M11 18.1h2" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="gi-mail" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="3"/>
+        <path d="m3.7 7.2 8.3 5.8 8.3-5.8"/>
+      </g>
+    </symbol>
+    <symbol id="gi-user" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.6"/>
+        <path d="M4.6 20a7.4 7.4 0 0 1 14.8 0"/>
+      </g>
+    </symbol>
+    <symbol id="gi-lock" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="10" width="14" height="10.5" rx="3"/>
+        <path d="M8 10V7.2a4 4 0 0 1 8 0V10"/>
+        <path d="M12 14.2v2.4"/>
+      </g>
+    </symbol>
+    <symbol id="gi-key" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8.2" cy="15.8" r="4.2"/>
+        <path d="m11.2 12.8 8.3-8.3m-2.3-.2 2.5 2.5m-5 2.5 2.2 2.2"/>
+      </g>
+    </symbol>
+    <symbol id="gi-eye" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"/>
+        <circle cx="12" cy="12" r="2.8"/>
+      </g>
+    </symbol>
+    <symbol id="gi-eye-off" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.2 3.2 20.8 20.8"/>
+        <path d="M10.6 6.1c.5-.2 1-.3 1.4-.3 6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-3.2 4.1M6.5 7.6A17.4 17.4 0 0 0 2.5 12S6 18.2 12 18.2c1.4 0 2.7-.3 3.8-.8"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <canvas id="gateFx" aria-hidden="true"></canvas>
+  <div class="gate-veil" aria-hidden="true"></div>
+
+  <div class="gate-shell" id="gateShell">
+    <div class="gate-hero" id="gateHero" aria-hidden="true"></div>
+    <div class="gate-checking" role="status">正在进入工作空间…</div>
+
+    <div class="gate-content" id="gateContent">
+      <div class="gate-login-view">
+        <div class="gate-methods" role="tablist" aria-label="登录方式">
+          <button type="button" class="gate-method" id="gateMethodWechat" role="tab" aria-selected="false" aria-controls="gatePanelWechat" data-gate-method="wechat">
+            <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-wechat"></use></svg>
+            <span class="gate-method-label">微信登录</span>
+            <span class="gate-method-tag">即将上线</span>
+          </button>
+          <button type="button" class="gate-method" id="gateMethodPhone" role="tab" aria-selected="false" aria-controls="gatePanelPhone" data-gate-method="phone">
+            <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-phone"></use></svg>
+            <span class="gate-method-label">手机登录</span>
+            <span class="gate-method-tag">即将上线</span>
+          </button>
+          <button type="button" class="gate-method is-active" id="gateMethodEmail" role="tab" aria-selected="true" aria-controls="gatePanelEmail" data-gate-method="email">
+            <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
+            <span class="gate-method-label">邮箱登录</span>
+          </button>
+        </div>
+
+        <div class="gate-panels">
+          <div class="gate-panel gate-hidden" id="gatePanelWechat" data-gate-panel="wechat" role="tabpanel" aria-labelledby="gateMethodWechat">
+            <div class="gate-future">
+              <div class="gate-future-icon"><svg aria-hidden="true"><use href="#gi-wechat"></use></svg></div>
+              <div class="gate-future-title">微信登录即将上线</div>
+              <div class="gate-future-text">后续版本开放，当前请使用邮箱登录。</div>
+              <button type="button" class="gate-link gate-future-link" data-gate-use-email="1">改用邮箱登录</button>
+            </div>
+          </div>
+          <div class="gate-panel gate-hidden" id="gatePanelPhone" data-gate-panel="phone" role="tabpanel" aria-labelledby="gateMethodPhone">
+            <div class="gate-future">
+              <div class="gate-future-icon"><svg aria-hidden="true"><use href="#gi-phone"></use></svg></div>
+              <div class="gate-future-title">手机登录即将上线</div>
+              <div class="gate-future-text">短信登录将在后续版本开放，请先使用邮箱。</div>
+              <button type="button" class="gate-link gate-future-link" data-gate-use-email="1">改用邮箱登录</button>
+            </div>
+          </div>
+          <div class="gate-panel" id="gatePanelEmail" data-gate-panel="email" role="tabpanel" aria-labelledby="gateMethodEmail">
+            <form class="gate-form" id="gateLoginForm" novalidate autocomplete="on">
+              <div class="gate-field">
+                <div class="gate-input">
+                  <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
+                  <input id="gateEmail" name="gateEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="邮箱地址" aria-label="邮箱地址" enterkeyhint="next" maxlength="254"/>
+                </div>
+                <div class="gate-field-error" id="gateEmailError" role="alert"></div>
+              </div>
+              <div class="gate-field">
+                <div class="gate-input">
+                  <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-lock"></use></svg>
+                  <input id="gatePassword" name="gatePassword" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码" enterkeyhint="go" maxlength="128"/>
+                  <button type="button" class="gate-eye" data-gate-eye="gatePassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#gi-eye"></use></svg></button>
+                </div>
+                <div class="gate-field-error" id="gatePasswordError" role="alert"></div>
+              </div>
+              <button class="gate-primary" type="submit" id="gateLoginSubmit">登录</button>
+              <div class="gate-form-error" id="gateLoginError" role="alert"></div>
+              <div class="gate-switch-row">还没有账号？<button type="button" class="gate-link" id="gateGoRegister">注册</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-register-view">
+        <div class="gate-register-head">
+          <h2>创建账号</h2>
+          <button type="button" class="gate-link" id="gateBackToLogin">返回登录</button>
+        </div>
+        <form class="gate-form" id="gateRegisterForm" novalidate autocomplete="on">
+          <div class="gate-field">
+            <div class="gate-input">
+              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
+              <input id="gateRegEmail" name="gateRegEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="邮箱地址" aria-label="邮箱地址" enterkeyhint="next" maxlength="254"/>
+            </div>
+            <div class="gate-field-error" id="gateRegEmailError" role="alert"></div>
+          </div>
+          <div class="gate-field">
+            <div class="gate-input">
+              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-user"></use></svg>
+              <input id="gateRegName" name="gateRegName" type="text" autocomplete="nickname" placeholder="昵称（选填）" aria-label="昵称（选填）" enterkeyhint="next" maxlength="32"/>
+            </div>
+            <div class="gate-field-error" id="gateRegNameError" role="alert"></div>
+          </div>
+          <div class="gate-field">
+            <div class="gate-input">
+              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-lock"></use></svg>
+              <input id="gateRegPassword" name="gateRegPassword" type="password" autocomplete="new-password" placeholder="设置密码（至少 10 位）" aria-label="设置密码（至少 10 位）" enterkeyhint="next" maxlength="128"/>
+              <button type="button" class="gate-eye" data-gate-eye="gateRegPassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#gi-eye"></use></svg></button>
+            </div>
+            <div class="gate-field-error" id="gateRegPasswordError" role="alert"></div>
+          </div>
+          <div class="gate-field">
+            <div class="gate-input">
+              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-key"></use></svg>
+              <input id="gateRegInvite" name="gateRegInvite" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="内测邀请码" aria-label="内测邀请码" enterkeyhint="go" maxlength="128"/>
+            </div>
+            <div class="gate-field-error" id="gateRegInviteError" role="alert"></div>
+          </div>
+          <button class="gate-primary" type="submit" id="gateRegisterSubmit">创建账号</button>
+          <div class="gate-form-error" id="gateRegisterError" role="alert"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="gate-legal">
+      <div class="gate-legal-row" id="gateLegalRow">
+        <label class="gate-agree-hit" for="gateAgree">
+          <input type="checkbox" class="gate-agree-input" id="gateAgree" aria-label="我已阅读并同意用户协议和隐私政策"/>
+          <span class="gate-agree-box" aria-hidden="true"></span>
+        </label>
+        <div class="gate-legal-text" id="gateLegalText">我已阅读并同意<button type="button" class="gate-legal-link" data-gate-legal="terms">《用户协议》</button>与<button type="button" class="gate-legal-link" data-gate-legal="privacy">《隐私政策》</button></div>
+      </div>
+      <div class="gate-agree-error" id="gateAgreeError" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="gateDoc" aria-hidden="true">
+    <div class="gate-doc-backdrop" data-gate-doc-close="1"></div>
+    <div class="gate-doc-sheet" role="dialog" aria-modal="true" aria-labelledby="gateDocTitle">
+      <div class="gate-doc-head">
+        <h3 id="gateDocTitle">用户协议</h3>
+        <button type="button" class="gate-doc-close" id="gateDocClose" aria-label="关闭">×</button>
+      </div>
+      <div class="gate-doc-body" id="gateDocBody">
+        <section id="gateDocTerms">
+          <p class="gate-doc-date">生效日期：2026 年 12 月 29 日 · 内测版</p>
+          <p>欢迎使用 Nexus AI Office（“本服务”）。本服务目前是邀请制内测产品。注册、登录或使用本服务，即表示你已阅读并同意以下条款。</p>
+          <h4>一、账号与邀请码</h4>
+          <p>你需要使用有效邮箱并按页面要求完成注册；邀请码仅限本人使用，请勿公开传播。你应妥善保管账号和密码，并对账号下发生的操作负责。如发现账号异常，请及时联系邀请你的管理员。</p>
+          <h4>二、服务内容</h4>
+          <p>本服务提供 3D AI 办公室、任务分配以及由 DeepSeek 提供的对话能力。DeepSeek 对话的每日次数、token 额度和可用模型由服务端根据内测安排设置，可能调整。</p>
+          <h4>三、使用规范</h4>
+          <p>你不得利用本服务发布违法、侵权、恶意或误导性内容，不得尝试绕过登录、额度、限流、安全校验，或干扰其他用户和系统的正常运行。</p>
+          <h4>四、AI 生成内容</h4>
+          <p>DeepSeek 生成的内容由人工智能模型产生，可能存在错误、遗漏或不适用于你的具体场景。请在依赖前自行核实；专业领域问题请咨询有资质的专业人士。你对如何使用生成内容负责。</p>
+          <h4>五、第三方服务</h4>
+          <p>当你使用 DeepSeek 对话时，对话内容会被发送至 DeepSeek 以生成回复；DeepSeek 服务的处理规则适用其自身的条款与隐私政策。请勿在对话中输入密码、密钥或其他敏感信息。</p>
+          <h4>六、服务变更与中断</h4>
+          <p>本服务处于内测阶段，我们可能调整功能、额度或暂停部分服务，并会尽合理努力保持稳定。因维护、网络故障、第三方服务异常等导致的中断，我们会尽快处理。</p>
+          <h4>七、协议更新与联系</h4>
+          <p>我们可能根据功能变化更新本协议，更新后会在登录页展示。继续使用本服务即表示接受更新后的协议。如对本协议有疑问，请通过邀请你的管理员联系我们。</p>
+        </section>
+        <section id="gateDocPrivacy" class="gate-hidden">
+          <p class="gate-doc-date">生效日期：2026 年 12 月 29 日 · 内测版</p>
+          <p>我们重视你的个人信息和对话隐私。本政策说明在内测期间我们如何处理你的信息。</p>
+          <h4>一、我们收集的信息</h4>
+          <p>账号信息：邮箱、可选昵称；密码仅以加盐哈希形式保存，不保存明文。为维持登录状态，服务器会保存会话令牌的哈希，浏览器本地会保存会话令牌。安全与额度信息：用于限流与安全校验的技术标识（例如 IP 地址或账号标识）、每日调用次数与 token 统计。</p>
+          <h4>二、使用目的</h4>
+          <p>我们仅将这些信息用于完成注册登录、维持会话、执行邀请制与配额限制、防止滥用、排查故障以及保障服务安全。</p>
+          <h4>三、DeepSeek 对话内容</h4>
+          <p>当你使用 DeepSeek 功能时，当前对话中的消息会被发送到 DeepSeek API 以生成回复。Nexus 服务端不会把对话正文写入自己的业务数据库；页面中的对话历史只保留在当前浏览器页面内。DeepSeek 对请求的处理适用其自身的隐私政策，请勿在对话中提交敏感个人信息。</p>
+          <h4>四、保存与删除</h4>
+          <p>账号与用量数据保存于 Cloudflare 提供的数据库和计算服务中。会话默认最多保留约 30 天（服务端配置可能调整）；限流记录会定期清理；内测期间账号数据会保留到你申请删除。如需查询、更正或删除账号数据，请联系邀请你的管理员。</p>
+          <h4>五、共享与第三方</h4>
+          <p>我们不会出售你的个人信息。为提供本服务，我们会使用 Cloudflare（托管、API 与数据库）和 DeepSeek（AI 生成）。除此之外，不会向其他第三方披露你的账号信息，除非法律法规要求。</p>
+          <h4>六、安全与未成年人</h4>
+          <p>我们采取 HTTPS、密码哈希、会话令牌哈希、服务端密钥隔离等措施保护数据，但任何系统都无法保证绝对安全。本服务面向受邀的内测用户；如你未满法定年龄，请在监护人同意和指导下使用。</p>
+          <h4>七、政策更新与联系</h4>
+          <p>功能或数据处理方式变化时，我们可能更新本政策并在登录页展示。对个人信息处理有疑问，请通过邀请你的管理员联系我们。</p>
+        </section>
+      </div>
+      <div class="gate-doc-foot">
+        <button type="button" class="gate-doc-ok" id="gateDocOk">我已知晓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="app">
   <div id="stage">
     <div class="topbar">
@@ -422,6 +651,7 @@ function gaps(){var cs=Array.prototype.slice.call(scroll.querySelectorAll('.memb
 function draw(){if(H<10)resize();ctx.clearRect(0,0,W,H);var gs=gaps(),time=Date.now()*.0022;gs.forEach(function(g){var len=g.x2-g.x1;for(var i=0;i<4;i++){var t=(i+1)/5,x=g.x1+len*t,y=g.y+Math.sin(time+i*.9)*3.2;ctx.beginPath();ctx.arc(x,y,1.5,0,6.28);ctx.fillStyle='rgba(31,111,235,.65)';ctx.fill();}});requestAnimationFrame(draw);}
 window.addEventListener('resize',resize);window.__refreshLinks=function(){setTimeout(resize,60);};resize();setTimeout(resize,120);setTimeout(resize,400);draw();})();
 </script>
+<script src="./login-scene.js"></script>
 <script>
 (function(){
   var err=document.getElementById('err');function showErr(m){err.style.display='block';err.textContent=m;}
@@ -1363,6 +1593,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   var AUTH={token:null,user:null,usage:null,loading:false};
   var pendingAuthAction=null;
   var authMode='login';
+  var gateView='login',gateMethod='email',gateBusy=false,gateDocTrigger=null;
   var authModal=null,authTitle=null,authSub=null,loginForm=null,registerForm=null,authError=null,loginSubmit=null,registerSubmit=null;
   var DS={messages:[],busy:false,error:'',epoch:0};
   var dsOverlay=null,dsMessages=null,dsInput=null,dsSend=null,dsUsage=null,dsModel=null,dsNew=null,dsClose=null;
@@ -1441,6 +1672,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
       requestAnimationFrame(function(){window.dispatchEvent(new Event('resize'));});
       setTimeout(function(){window.dispatchEvent(new Event('resize'));},160);
     }
+    syncLoginGate();
     var name=logged?AUTH.user.displayName:(AUTH.loading?'检查登录…':'未登录');
     var initial=logged?Array.from(AUTH.user.displayName||'N')[0]:'';
     document.getElementById('userName').textContent=name;
@@ -1537,15 +1769,15 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     authSub.textContent=login?'登录后即可使用由服务端安全调用的 DeepSeek。':'使用管理员提供的邀请码创建账号。';
   }
   function openAuth(mode){
-    showAuthTab(mode||'login');
-    authModal.classList.add('show');
-    authModal.setAttribute('aria-hidden','false');
+    var gate=document.getElementById('authGate');
+    if(!gate)return;
     accountPop.classList.remove('show');
-    authModal.style.display='flex';
-    setTimeout(function(){
-      var target=authMode==='login'?document.getElementById('loginEmail'):document.getElementById('regEmail');
-      if(target)target.focus();
-    },40);
+    if(AUTH.user)return;
+    if(AUTH.loading)return;
+    if(mode!=='register')gateMethod='email';
+    gate.setAttribute('data-state','ready');
+    setGateView(mode==='register'?'register':'login',true);
+    syncLoginGate();
   }
   function closeAuth(clearPending){
     if(!authModal)return;
@@ -1560,6 +1792,370 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     setAuthBusy(false);
   }
 
+  /* ======================= 月白极简登录门 ======================= */
+  var GATE_FIELD_ERRORS={
+    gateEmail:'gateEmailError',
+    gatePassword:'gatePasswordError',
+    gateRegEmail:'gateRegEmailError',
+    gateRegName:'gateRegNameError',
+    gateRegPassword:'gateRegPasswordError',
+    gateRegInvite:'gateRegInviteError'
+  };
+
+  function focusGateControl(el){
+    if(!el)return;
+    try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(_e){}}
+  }
+
+  function gateInputError(input,errorId,message){
+    if(input){
+      var wrap=input.closest('.gate-input');
+      if(wrap)wrap.classList.toggle('has-error',!!message);
+    }
+    var el=document.getElementById(errorId);
+    if(el)el.textContent=message||'';
+  }
+
+  function gateGeneralError(errorId,message){
+    var el=document.getElementById(errorId);
+    if(el)el.textContent=message||'';
+  }
+
+  function gateAgreeError(message){
+    var el=document.getElementById('gateAgreeError');
+    if(el)el.textContent=message||'';
+    var row=document.getElementById('gateLegalRow');
+    if(row)row.classList.toggle('has-error',!!message);
+  }
+
+  function clearGateErrors(){
+    ['gateEmailError','gatePasswordError','gateLoginError','gateRegEmailError','gateRegNameError','gateRegPasswordError','gateRegInviteError','gateRegisterError'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.textContent='';
+    });
+    var wraps=document.querySelectorAll('#authGate .gate-input.has-error');
+    Array.prototype.forEach.call(wraps,function(el){el.classList.remove('has-error');});
+    gateAgreeError('');
+  }
+
+  function setGateBusy(busy,mode){
+    gateBusy=!!busy;
+    var loginBtn=document.getElementById('gateLoginSubmit');
+    var regBtn=document.getElementById('gateRegisterSubmit');
+    if(loginBtn){loginBtn.disabled=!!busy;loginBtn.textContent=(busy&&mode==='login')?'登录中…':'登录';}
+    if(regBtn){regBtn.disabled=!!busy;regBtn.textContent=(busy&&mode==='register')?'创建账号中…':'创建账号';}
+  }
+
+  function selectGateMethod(method,focusEmail){
+    var gate=document.getElementById('authGate');
+    if(!gate||gateBusy)return;
+    if(method!=='wechat'&&method!=='phone')method='email';
+    gateMethod=method;
+    gate.setAttribute('data-method',method);
+    var buttons=gate.querySelectorAll('[data-gate-method]');
+    Array.prototype.forEach.call(buttons,function(btn){
+      var active=btn.getAttribute('data-gate-method')===method;
+      btn.classList.toggle('is-active',active);
+      btn.setAttribute('aria-selected',active?'true':'false');
+    });
+    var panels=gate.querySelectorAll('[data-gate-panel]');
+    Array.prototype.forEach.call(panels,function(panel){
+      panel.classList.toggle('gate-hidden',panel.getAttribute('data-gate-panel')!==method);
+    });
+    ['gateEmailError','gatePasswordError','gateLoginError'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.textContent='';
+    });
+    ['gateEmail','gatePassword'].forEach(function(id){
+      var input=document.getElementById(id);
+      if(input){var wrap=input.closest('.gate-input');if(wrap)wrap.classList.remove('has-error');}
+    });
+    gateAgreeError('');
+    if(method==='email'&&focusEmail){
+      setTimeout(function(){focusGateControl(document.getElementById('gateEmail'));},60);
+    }
+  }
+
+  function focusGateActiveInput(){
+    if(gateView==='register'){focusGateControl(document.getElementById('gateRegEmail'));return;}
+    if(gateMethod==='email')focusGateControl(document.getElementById('gateEmail'));
+  }
+
+  function setGateView(view,focusAfter){
+    var gate=document.getElementById('authGate');
+    if(!gate||gateBusy)return;
+    gateView=view==='register'?'register':'login';
+    gate.setAttribute('data-view',gateView);
+    closeGateDoc(false);
+    clearGateErrors();
+    if(gateView==='login')selectGateMethod(gateMethod||'email',false);
+    if(window.NexusLoginFx&&window.NexusLoginFx.refresh){
+      setTimeout(function(){window.NexusLoginFx.refresh();},0);
+    }
+    if(focusAfter)setTimeout(focusGateActiveInput,70);
+  }
+
+  function resetGatePasswordVisibility(){
+    var buttons=document.querySelectorAll('#authGate [data-gate-eye]');
+    Array.prototype.forEach.call(buttons,function(btn){
+      var input=document.getElementById(btn.getAttribute('data-gate-eye'));
+      if(!input)return;
+      input.type='password';
+      input.classList.remove('is-revealed');
+      btn.setAttribute('aria-label','显示密码');
+      btn.setAttribute('aria-pressed','false');
+      var use=btn.querySelector('use');
+      if(use)use.setAttribute('href','#gi-eye');
+    });
+  }
+
+  function resetGateForNextVisit(){
+    var gate=document.getElementById('authGate');
+    if(!gate)return;
+    closeGateDoc(false);
+    setGateBusy(false,null);
+    var lf=document.getElementById('gateLoginForm'),rf=document.getElementById('gateRegisterForm'),agree=document.getElementById('gateAgree');
+    if(lf)lf.reset();
+    if(rf)rf.reset();
+    if(agree)agree.checked=false;
+    resetGatePasswordVisibility();
+    clearGateErrors();
+    gateView='login';
+    gateMethod='email';
+    gate.setAttribute('data-view','login');
+    gate.setAttribute('data-method','email');
+    selectGateMethod('email',false);
+  }
+
+  function submitGateLogin(){
+    if(gateBusy)return;
+    clearGateErrors();
+    var emailEl=document.getElementById('gateEmail'),passEl=document.getElementById('gatePassword'),agreeEl=document.getElementById('gateAgree');
+    if(!emailEl||!passEl||!agreeEl)return;
+    var email=emailEl.value.trim(),pass=passEl.value;
+    var firstInvalid=null;
+    if(!email){
+      gateInputError(emailEl,'gateEmailError','请输入邮箱地址');
+      firstInvalid=firstInvalid||emailEl;
+    }else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254){
+      gateInputError(emailEl,'gateEmailError','请输入有效的邮箱地址');
+      firstInvalid=firstInvalid||emailEl;
+    }
+    if(!pass){
+      gateInputError(passEl,'gatePasswordError','请输入密码');
+      firstInvalid=firstInvalid||passEl;
+    }
+    if(!agreeEl.checked){
+      gateAgreeError('请先阅读并同意用户协议和隐私政策');
+      if(!firstInvalid)firstInvalid=agreeEl;
+    }
+    if(firstInvalid){focusGateControl(firstInvalid);return;}
+    setGateBusy(true,'login');
+    apiRequest('/api/auth/login',{method:'POST',body:{email:email,password:pass}}).then(function(data){
+      passEl.value='';
+      handleAuthSuccess(data,'登录成功');
+    }).catch(function(err){
+      setGateBusy(false,null);
+      if(err&&err.code==='invalid_credentials'){
+        gateInputError(passEl,'gatePasswordError','邮箱或密码错误');
+        focusGateControl(passEl);
+      }else{
+        gateGeneralError('gateLoginError',(err&&err.message)||'登录失败，请稍后重试');
+      }
+    });
+  }
+
+  function submitGateRegister(){
+    if(gateBusy)return;
+    clearGateErrors();
+    var emailEl=document.getElementById('gateRegEmail'),nameEl=document.getElementById('gateRegName'),passEl=document.getElementById('gateRegPassword'),inviteEl=document.getElementById('gateRegInvite'),agreeEl=document.getElementById('gateAgree');
+    if(!emailEl||!nameEl||!passEl||!inviteEl||!agreeEl)return;
+    var email=emailEl.value.trim(),displayName=nameEl.value.trim(),pass=passEl.value,invite=inviteEl.value.trim();
+    var firstInvalid=null;
+    if(!email){
+      gateInputError(emailEl,'gateRegEmailError','请输入邮箱地址');
+      firstInvalid=firstInvalid||emailEl;
+    }else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254){
+      gateInputError(emailEl,'gateRegEmailError','请输入有效的邮箱地址');
+      firstInvalid=firstInvalid||emailEl;
+    }
+    if(pass.length<10){
+      gateInputError(passEl,'gateRegPasswordError',pass?'密码至少需要 10 位':'请设置登录密码（至少 10 位）');
+      firstInvalid=firstInvalid||passEl;
+    }
+    if(!invite){
+      gateInputError(inviteEl,'gateRegInviteError','请输入内测邀请码');
+      firstInvalid=firstInvalid||inviteEl;
+    }
+    if(!agreeEl.checked){
+      gateAgreeError('请先阅读并同意用户协议和隐私政策');
+      if(!firstInvalid)firstInvalid=agreeEl;
+    }
+    if(firstInvalid){focusGateControl(firstInvalid);return;}
+    setGateBusy(true,'register');
+    apiRequest('/api/auth/register',{method:'POST',body:{email:email,password:pass,inviteCode:invite,displayName:displayName}}).then(function(data){
+      passEl.value='';
+      handleAuthSuccess(data,'注册成功，欢迎加入 Nexus');
+    }).catch(function(err){
+      setGateBusy(false,null);
+      if(err&&err.code==='invalid_invite'){
+        gateInputError(inviteEl,'gateRegInviteError','邀请码无效');
+        focusGateControl(inviteEl);
+      }else if(err&&err.code==='email_exists'){
+        gateInputError(emailEl,'gateRegEmailError','该邮箱已注册，请直接登录');
+        focusGateControl(emailEl);
+      }else if(err&&err.code==='weak_password'){
+        gateInputError(passEl,'gateRegPasswordError',err.message||'密码至少需要 10 位');
+        focusGateControl(passEl);
+      }else{
+        gateGeneralError('gateRegisterError',(err&&err.message)||'注册失败，请稍后重试');
+      }
+    });
+  }
+
+  function bindGateEye(btn){
+    btn.addEventListener('click',function(){
+      var input=document.getElementById(btn.getAttribute('data-gate-eye'));
+      if(!input)return;
+      var show=input.type==='password';
+      input.type=show?'text':'password';
+      input.classList.toggle('is-revealed',show);
+      var use=btn.querySelector('use');
+      if(use)use.setAttribute('href',show?'#gi-eye-off':'#gi-eye');
+      btn.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+      btn.setAttribute('aria-pressed',show?'true':'false');
+      focusGateControl(input);
+    });
+  }
+
+  function openGateDoc(kind,trigger){
+    var doc=document.getElementById('gateDoc');
+    if(!doc)return;
+    gateDocTrigger=trigger||null;
+    var isPrivacy=kind==='privacy';
+    var title=document.getElementById('gateDocTitle');
+    if(title)title.textContent=isPrivacy?'隐私政策':'用户协议';
+    var terms=document.getElementById('gateDocTerms'),privacy=document.getElementById('gateDocPrivacy');
+    if(terms)terms.classList.toggle('gate-hidden',isPrivacy);
+    if(privacy)privacy.classList.toggle('gate-hidden',!isPrivacy);
+    var body=document.getElementById('gateDocBody');
+    if(body)body.scrollTop=0;
+    doc.classList.add('show');
+    doc.setAttribute('aria-hidden','false');
+    var shell=document.getElementById('gateShell');
+    if(shell)shell.inert=true;
+    setTimeout(function(){focusGateControl(document.getElementById('gateDocClose'));},40);
+  }
+
+  function closeGateDoc(restoreFocus){
+    var doc=document.getElementById('gateDoc');
+    if(!doc)return;
+    var wasOpen=doc.classList.contains('show');
+    doc.classList.remove('show');
+    doc.setAttribute('aria-hidden','true');
+    var shell=document.getElementById('gateShell');
+    if(shell)shell.inert=false;
+    if(wasOpen&&restoreFocus&&gateDocTrigger){focusGateControl(gateDocTrigger);}
+    gateDocTrigger=null;
+  }
+
+  function initLoginGate(){
+    var gate=document.getElementById('authGate');
+    if(!gate)return;
+    var methodButtons=gate.querySelectorAll('[data-gate-method]');
+    Array.prototype.forEach.call(methodButtons,function(btn){
+      btn.addEventListener('click',function(){
+        if(gateBusy)return;
+        selectGateMethod(btn.getAttribute('data-gate-method'),false);
+      });
+      btn.addEventListener('keydown',function(e){
+        if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'&&e.key!=='Home'&&e.key!=='End')return;
+        e.preventDefault();
+        var order=['wechat','phone','email'];
+        var index=order.indexOf(gateMethod);
+        if(e.key==='ArrowDown')index=(index+1)%order.length;
+        else if(e.key==='ArrowUp')index=(index+order.length-1)%order.length;
+        else if(e.key==='Home')index=0;
+        else index=order.length-1;
+        selectGateMethod(order[index],false);
+        var next=document.getElementById('gateMethod'+order[index].charAt(0).toUpperCase()+order[index].slice(1));
+        if(next)focusGateControl(next);
+      });
+    });
+    Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-use-email]'),function(btn){
+      btn.addEventListener('click',function(){selectGateMethod('email',true);});
+    });
+    var goRegister=document.getElementById('gateGoRegister');
+    if(goRegister)goRegister.addEventListener('click',function(){if(gateBusy)return;setGateView('register',true);});
+    var backToLogin=document.getElementById('gateBackToLogin');
+    if(backToLogin)backToLogin.addEventListener('click',function(){if(gateBusy)return;setGateView('login',true);});
+    var loginFormGate=document.getElementById('gateLoginForm');
+    if(loginFormGate)loginFormGate.addEventListener('submit',function(e){e.preventDefault();submitGateLogin();});
+    var registerFormGate=document.getElementById('gateRegisterForm');
+    if(registerFormGate)registerFormGate.addEventListener('submit',function(e){e.preventDefault();submitGateRegister();});
+    Object.keys(GATE_FIELD_ERRORS).forEach(function(id){
+      var input=document.getElementById(id);
+      if(!input)return;
+      input.addEventListener('input',function(){
+        gateInputError(input,GATE_FIELD_ERRORS[id],'');
+        gateGeneralError(id.indexOf('gateReg')===0?'gateRegisterError':'gateLoginError','');
+      });
+    });
+    Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-eye]'),bindGateEye);
+    var agree=document.getElementById('gateAgree');
+    if(agree)agree.addEventListener('change',function(){if(agree.checked)gateAgreeError('');});
+    var legalText=document.getElementById('gateLegalText');
+    if(legalText&&agree){
+      legalText.addEventListener('click',function(e){
+        if(e.target&&e.target.closest&&e.target.closest('.gate-legal-link'))return;
+        agree.checked=!agree.checked;
+        agree.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+    }
+    Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-legal]'),function(btn){
+      btn.addEventListener('click',function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        openGateDoc(btn.getAttribute('data-gate-legal'),btn);
+      });
+    });
+    var docClose=document.getElementById('gateDocClose');
+    if(docClose)docClose.onclick=function(){closeGateDoc(true);};
+    var docOk=document.getElementById('gateDocOk');
+    if(docOk)docOk.onclick=function(){closeGateDoc(true);};
+    var doc=document.getElementById('gateDoc');
+    if(doc)doc.addEventListener('click',function(e){
+      if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-gate-doc-close')==='1')closeGateDoc(true);
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      var d=document.getElementById('gateDoc');
+      if(d&&d.classList.contains('show')){e.preventDefault();e.stopPropagation();closeGateDoc(true);}
+    });
+    resetGatePasswordVisibility();
+    selectGateMethod('email',false);
+  }
+
+  function syncLoginGate(){
+    var gate=document.getElementById('authGate');
+    if(!gate)return;
+    var logged=!!AUTH.user;
+    var state=logged?'hidden':(AUTH.loading?'checking':'ready');
+    var prev=gate.getAttribute('data-state');
+    gate.setAttribute('data-state',state);
+    gate.setAttribute('aria-hidden',state==='hidden'?'true':'false');
+    document.body.classList.toggle('auth-gate',!logged);
+    var app=document.getElementById('app');
+    if(app){
+      if(logged){app.inert=false;app.removeAttribute('aria-hidden');}
+      else{app.inert=true;app.setAttribute('aria-hidden','true');}
+    }
+    if(window.NexusLoginFx&&window.NexusLoginFx.setActive){window.NexusLoginFx.setActive(!logged);}
+    if(logged){closeGateDoc(false);}
+    else if(prev==='hidden'&&state==='ready'){resetGateForNextVisit();}
+    if(state==='ready'&&window.NexusLoginFx&&window.NexusLoginFx.refresh){setTimeout(function(){window.NexusLoginFx.refresh();},0);}
+  }
+
   function handleAuthSuccess(data,message){
     var previousId=AUTH.user&&AUTH.user.id;
     AUTH.token=data.token;AUTH.user=data.user;AUTH.usage=data.usage;AUTH.loading=false;
@@ -1568,6 +2164,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     renderAccountUI();
     updateDeepSeekUsage();
     closeAuth(false);
+    resetGateForNextVisit();
     toast(message||'登录成功');
     if(!runPendingAuthAction()){/* no queued action */}
   }
@@ -1855,6 +2452,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   function animate(){
     requestAnimationFrame(animate);
     var dt=Math.min(clock.getDelta(),0.05),now=Date.now();
+    if(document.body.classList.contains('auth-gate'))return;
 
     if(window.__clockHands){
       var nowD=new Date();
@@ -1900,6 +2498,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     });
     try{renderer.render(scene,cam);}catch(e){}
   }
+  initLoginGate();
   initDeepSeekUI();
   initAuth();
   renderMembers();

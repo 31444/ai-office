@@ -1,4 +1,4 @@
-const CACHE = 'ai-office-v8';
+const CACHE = 'ai-office-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ const ASSETS = [
   './logo-doubao.png',
   './logo-workbuddy.png',
   './three.min.js',
-  './config.js'
+  './config.js',
+  './login.css',
+  './login-scene.js',
+  './login-mark.png'
 ];
 
 self.addEventListener('install', e => {
