@@ -247,7 +247,7 @@ body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .insp
 </head>
 <body class="guest auth-gate">
 
-<div id="authGate" data-state="checking" data-view="login" data-method="email" role="dialog" aria-modal="true" aria-label="登录 Nexus">
+<div id="authGate" data-state="checking" data-view="login" data-method="none" role="dialog" aria-modal="true" aria-label="登录 Nexus">
   <svg class="gate-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="gi-wechat" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
@@ -309,41 +309,25 @@ body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .insp
 
     <div class="gate-content" id="gateContent">
       <div class="gate-login-view">
-        <div class="gate-methods" role="tablist" aria-label="登录方式">
-          <button type="button" class="gate-method" id="gateMethodWechat" role="tab" aria-selected="false" aria-controls="gatePanelWechat" data-gate-method="wechat">
+        <div class="gate-methods" role="group" aria-label="登录方式">
+          <button type="button" class="gate-method" id="gateMethodWechat" aria-pressed="false" data-gate-method="wechat">
             <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-wechat"></use></svg>
             <span class="gate-method-label">微信登录</span>
             <span class="gate-method-tag">即将上线</span>
           </button>
-          <button type="button" class="gate-method" id="gateMethodPhone" role="tab" aria-selected="false" aria-controls="gatePanelPhone" data-gate-method="phone">
+          <button type="button" class="gate-method" id="gateMethodPhone" aria-pressed="false" data-gate-method="phone">
             <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-phone"></use></svg>
             <span class="gate-method-label">手机登录</span>
             <span class="gate-method-tag">即将上线</span>
           </button>
-          <button type="button" class="gate-method is-active" id="gateMethodEmail" role="tab" aria-selected="true" aria-controls="gatePanelEmail" data-gate-method="email">
+          <button type="button" class="gate-method" id="gateMethodEmail" aria-pressed="false" aria-controls="gatePanelEmail" aria-expanded="false" data-gate-method="email">
             <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
             <span class="gate-method-label">邮箱登录</span>
           </button>
         </div>
 
         <div class="gate-panels">
-          <div class="gate-panel gate-hidden" id="gatePanelWechat" data-gate-panel="wechat" role="tabpanel" aria-labelledby="gateMethodWechat">
-            <div class="gate-future">
-              <div class="gate-future-icon"><svg aria-hidden="true"><use href="#gi-wechat"></use></svg></div>
-              <div class="gate-future-title">微信登录即将上线</div>
-              <div class="gate-future-text">后续版本开放，当前请使用邮箱登录。</div>
-              <button type="button" class="gate-link gate-future-link" data-gate-use-email="1">改用邮箱登录</button>
-            </div>
-          </div>
-          <div class="gate-panel gate-hidden" id="gatePanelPhone" data-gate-panel="phone" role="tabpanel" aria-labelledby="gateMethodPhone">
-            <div class="gate-future">
-              <div class="gate-future-icon"><svg aria-hidden="true"><use href="#gi-phone"></use></svg></div>
-              <div class="gate-future-title">手机登录即将上线</div>
-              <div class="gate-future-text">短信登录将在后续版本开放，请先使用邮箱。</div>
-              <button type="button" class="gate-link gate-future-link" data-gate-use-email="1">改用邮箱登录</button>
-            </div>
-          </div>
-          <div class="gate-panel" id="gatePanelEmail" data-gate-panel="email" role="tabpanel" aria-labelledby="gateMethodEmail">
+          <div class="gate-panel gate-hidden" id="gatePanelEmail" data-gate-panel="email" role="region" aria-label="邮箱登录">
             <form class="gate-form" id="gateLoginForm" novalidate autocomplete="on">
               <div class="gate-field">
                 <div class="gate-input">
@@ -362,10 +346,10 @@ body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .insp
               </div>
               <button class="gate-primary" type="submit" id="gateLoginSubmit">登录</button>
               <div class="gate-form-error" id="gateLoginError" role="alert"></div>
-              <div class="gate-switch-row">还没有账号？<button type="button" class="gate-link" id="gateGoRegister">注册</button></div>
             </form>
           </div>
         </div>
+        <div class="gate-switch-row gate-register-row"><button type="button" class="gate-link" id="gateGoRegister">注册</button></div>
       </div>
 
       <div class="gate-register-view">
@@ -1593,7 +1577,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   var AUTH={token:null,user:null,usage:null,loading:false};
   var pendingAuthAction=null;
   var authMode='login';
-  var gateView='login',gateMethod='email',gateBusy=false,gateDocTrigger=null;
+  var gateView='login',gateMethod='',gateBusy=false,gateDocTrigger=null;
   var authModal=null,authTitle=null,authSub=null,loginForm=null,registerForm=null,authError=null,loginSubmit=null,registerSubmit=null;
   var DS={messages:[],busy:false,error:'',epoch:0};
   var dsOverlay=null,dsMessages=null,dsInput=null,dsSend=null,dsUsage=null,dsModel=null,dsNew=null,dsClose=null;
@@ -1774,7 +1758,6 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     accountPop.classList.remove('show');
     if(AUTH.user)return;
     if(AUTH.loading)return;
-    if(mode!=='register')gateMethod='email';
     gate.setAttribute('data-state','ready');
     setGateView(mode==='register'?'register':'login',true);
     syncLoginGate();
@@ -1849,19 +1832,18 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   function selectGateMethod(method,focusEmail){
     var gate=document.getElementById('authGate');
     if(!gate||gateBusy)return;
-    if(method!=='wechat'&&method!=='phone')method='email';
+    if(method!=='wechat'&&method!=='phone'&&method!=='email')method='';
     gateMethod=method;
-    gate.setAttribute('data-method',method);
+    gate.setAttribute('data-method',method||'none');
     var buttons=gate.querySelectorAll('[data-gate-method]');
     Array.prototype.forEach.call(buttons,function(btn){
       var active=btn.getAttribute('data-gate-method')===method;
       btn.classList.toggle('is-active',active);
-      btn.setAttribute('aria-selected',active?'true':'false');
+      btn.setAttribute('aria-pressed',active?'true':'false');
+      if(btn.getAttribute('data-gate-method')==='email')btn.setAttribute('aria-expanded',active?'true':'false');
     });
-    var panels=gate.querySelectorAll('[data-gate-panel]');
-    Array.prototype.forEach.call(panels,function(panel){
-      panel.classList.toggle('gate-hidden',panel.getAttribute('data-gate-panel')!==method);
-    });
+    var panel=document.getElementById('gatePanelEmail');
+    if(panel)panel.classList.toggle('gate-hidden',method!=='email');
     ['gateEmailError','gatePasswordError','gateLoginError'].forEach(function(id){
       var el=document.getElementById(id);
       if(el)el.textContent='';
@@ -1879,6 +1861,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   function focusGateActiveInput(){
     if(gateView==='register'){focusGateControl(document.getElementById('gateRegEmail'));return;}
     if(gateMethod==='email')focusGateControl(document.getElementById('gateEmail'));
+    else{var btn=document.getElementById('gateMethod'+(gateMethod?gateMethod.charAt(0).toUpperCase()+gateMethod.slice(1):'Email'));if(btn)focusGateControl(btn);}
   }
 
   function setGateView(view,focusAfter){
@@ -1888,7 +1871,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     gate.setAttribute('data-view',gateView);
     closeGateDoc(false);
     clearGateErrors();
-    if(gateView==='login')selectGateMethod(gateMethod||'email',false);
+    if(gateView==='login')selectGateMethod(gateMethod||'',false);
     if(window.NexusLoginFx&&window.NexusLoginFx.refresh){
       setTimeout(function(){window.NexusLoginFx.refresh();},0);
     }
@@ -1921,10 +1904,10 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     resetGatePasswordVisibility();
     clearGateErrors();
     gateView='login';
-    gateMethod='email';
+    gateMethod='';
     gate.setAttribute('data-view','login');
-    gate.setAttribute('data-method','email');
-    selectGateMethod('email',false);
+    gate.setAttribute('data-method','none');
+    selectGateMethod('',false);
   }
 
   function submitGateLogin(){
@@ -2066,24 +2049,9 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     Array.prototype.forEach.call(methodButtons,function(btn){
       btn.addEventListener('click',function(){
         if(gateBusy)return;
-        selectGateMethod(btn.getAttribute('data-gate-method'),false);
+        var method=btn.getAttribute('data-gate-method');
+        selectGateMethod(method,method==='email');
       });
-      btn.addEventListener('keydown',function(e){
-        if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'&&e.key!=='Home'&&e.key!=='End')return;
-        e.preventDefault();
-        var order=['wechat','phone','email'];
-        var index=order.indexOf(gateMethod);
-        if(e.key==='ArrowDown')index=(index+1)%order.length;
-        else if(e.key==='ArrowUp')index=(index+order.length-1)%order.length;
-        else if(e.key==='Home')index=0;
-        else index=order.length-1;
-        selectGateMethod(order[index],false);
-        var next=document.getElementById('gateMethod'+order[index].charAt(0).toUpperCase()+order[index].slice(1));
-        if(next)focusGateControl(next);
-      });
-    });
-    Array.prototype.forEach.call(gate.querySelectorAll('[data-gate-use-email]'),function(btn){
-      btn.addEventListener('click',function(){selectGateMethod('email',true);});
     });
     var goRegister=document.getElementById('gateGoRegister');
     if(goRegister)goRegister.addEventListener('click',function(){if(gateBusy)return;setGateView('register',true);});
@@ -2133,7 +2101,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
       if(d&&d.classList.contains('show')){e.preventDefault();e.stopPropagation();closeGateDoc(true);}
     });
     resetGatePasswordVisibility();
-    selectGateMethod('email',false);
+    selectGateMethod('',false);
   }
 
   function syncLoginGate(){
