@@ -24,12 +24,16 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 .left-group{display:inline-flex;align-items:center;gap:6px;margin-right:auto}
 .user-chip{display:inline-flex;align-items:center;gap:6px;height:26px;cursor:pointer}
 .user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6aa8ff,#1f6feb);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0}
+.user-avatar.guest,.account-avatar.guest{background:#e5e7eb;color:#94a3b8}
+.user-avatar svg{width:20px;height:20px;display:block}
+.account-avatar svg{width:28px;height:28px;display:block}
 .user-name{font-size:12px;font-weight:700;color:#1f4fa8;line-height:26px}
 .pill{height:26px;line-height:26px;padding:0 10px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid rgba(31,79,168,.16);background:rgba(255,255,255,.92);color:#1f4fa8;display:inline-flex;align-items:center;justify-content:center;transition:background .22s ease,color .22s ease,border-color .22s ease,transform .12s ease,box-shadow .22s ease}
 .pill:active{transform:scale(.95)}
 .pill.active{background:#1f6feb;color:#fff;border-color:#1f6feb;box-shadow:0 4px 12px rgba(31,111,235,.28)}
 
 .panel{background:linear-gradient(180deg,#ffffff 0%,#eef4ff 100%);border-top:1px solid rgba(31,79,168,.12);display:flex;flex-direction:column;max-height:43dvh;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .inspect-card,body.guest .inspect-banner{display:none}
 .members-wrap{position:relative;padding:0 12px;height:78px;display:flex;align-items:center}
 #linkCanvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .members-scroll{position:relative;z-index:3;display:flex;gap:42px;align-items:center;overflow-x:auto;padding:0 2px;height:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -239,13 +243,13 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 @media(min-width:760px){.ds-overlay{align-items:center;padding:24px}.ds-panel{border-radius:22px;height:min(82dvh,760px)}}
 </style>
 </head>
-<body>
+<body class="guest">
 <div id="app">
   <div id="stage">
     <div class="topbar">
       <span class="left-group">
         <span class="user-chip" id="userChip">
-          <span class="user-avatar" id="userAvatar">野</span>
+          <span class="user-avatar guest" id="userAvatar" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.3" fill="currentColor"/><path fill="currentColor" d="M12 13.8c-4.4 0-8 2.2-8 5.2 0 .9.7 1.5 1.6 1.5h12.8c.9 0 1.6-.6 1.6-1.5 0-3-3.6-5.2-8-5.2Z"/></svg></span>
           <span class="user-name" id="userName">未登录</span>
         </span>
       </span>
@@ -312,7 +316,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;font-family:-apple-sys
 
 <div class="account-pop" id="accountPop">
   <div class="account-head">
-    <div class="account-avatar" id="accountAvatar">野</div>
+    <div class="account-avatar guest" id="accountAvatar" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.3" fill="currentColor"/><path fill="currentColor" d="M12 13.8c-4.4 0-8 2.2-8 5.2 0 .9.7 1.5 1.6 1.5h12.8c.9 0 1.6-.6 1.6-1.5 0-3-3.6-5.2-8-5.2Z"/></svg></div>
     <div class="account-info"><b id="accountName">未登录</b><span id="accountSub">点击登录 / 注册</span></div>
   </div>
   <div class="account-menu">
@@ -1355,6 +1359,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   var API_BASE=String((window.NEXUS_CONFIG&&window.NEXUS_CONFIG.apiBase)||'').replace(/\/+$/,'');
   if(!API_BASE&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname))API_BASE='http://127.0.0.1:8787';
   var TOKEN_STORAGE_KEY='nexus_session_token_v1';
+  var GUEST_AVATAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.3" fill="currentColor"/><path fill="currentColor" d="M12 13.8c-4.4 0-8 2.2-8 5.2 0 .9.7 1.5 1.6 1.5h12.8c.9 0 1.6-.6 1.6-1.5 0-3-3.6-5.2-8-5.2Z"/></svg>';
   var AUTH={token:null,user:null,usage:null,loading:false};
   var pendingAuthAction=null;
   var authMode='login';
@@ -1415,15 +1420,34 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     });
   }
 
+  function renderAvatar(el,logged,initial){
+    if(!el)return;
+    if(logged){
+      el.classList.remove('guest');
+      el.textContent=initial;
+    }else if(!el.classList.contains('guest')||!el.querySelector('svg')){
+      el.classList.add('guest');
+      el.innerHTML=GUEST_AVATAR_SVG;
+    }
+  }
+
   function renderAccountUI(){
     var logged=!!AUTH.user;
+    var isGuest=!logged;
+    var wasGuest=document.body.classList.contains('guest');
+    document.body.classList.toggle('guest',isGuest);
+    if(wasGuest!==isGuest){
+      if(isGuest&&inspectActive)stopInspect();
+      requestAnimationFrame(function(){window.dispatchEvent(new Event('resize'));});
+      setTimeout(function(){window.dispatchEvent(new Event('resize'));},160);
+    }
     var name=logged?AUTH.user.displayName:(AUTH.loading?'检查登录…':'未登录');
-    var initial=logged?Array.from(AUTH.user.displayName||'N')[0]:'野';
+    var initial=logged?Array.from(AUTH.user.displayName||'N')[0]:'';
     document.getElementById('userName').textContent=name;
-    document.getElementById('userAvatar').textContent=initial;
+    renderAvatar(document.getElementById('userAvatar'),logged,initial);
     document.getElementById('accountName').textContent=name;
     document.getElementById('accountSub').textContent=logged?'Nexus 用户':(AUTH.loading?'正在检查登录状态…':'点击登录 / 注册');
-    document.getElementById('accountAvatar').textContent=initial;
+    renderAvatar(document.getElementById('accountAvatar'),logged,initial);
     var profileBox=document.getElementById('profileBox');
     var quotaBox=document.getElementById('quotaBox');
     var actionLabel=document.getElementById('authActionLabel');
