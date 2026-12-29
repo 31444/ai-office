@@ -89,8 +89,30 @@ body.auth-gate .ds-overlay {
   max-width: 430px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding-top: calc(env(safe-area-inset-top) + 8px);
+  padding-top: calc(env(safe-area-inset-top) + 10px);
   padding-bottom: calc(env(safe-area-inset-bottom) + 10px);
+}
+
+.gate-brand {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 22px;
+  color: var(--gate-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.gate-brand img {
+  display: block;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .gate-hero {
@@ -127,8 +149,7 @@ body.auth-gate .ds-overlay {
   display: flex;
 }
 
-#authGate[data-state="checking"] .gate-content,
-#authGate[data-state="checking"] .gate-legal {
+#authGate[data-state="checking"] .gate-dock {
   display: none;
 }
 
@@ -142,6 +163,16 @@ body.auth-gate .ds-overlay {
   width: min(100% - 52px, 330px);
   margin-right: auto;
   margin-left: auto;
+}
+
+.gate-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 18px;
 }
 
 .gate-content {
@@ -284,6 +315,77 @@ body.auth-gate .ds-overlay {
 
 .gate-hidden {
   display: none !important;
+}
+
+.gate-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.gate-logo-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gate-border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  color: #607795;
+  box-shadow: 0 8px 20px rgba(34, 83, 151, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease,
+    box-shadow 0.22s ease, transform 0.14s ease;
+}
+
+.gate-logo-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.gate-logo-btn:hover {
+  border-color: rgba(25, 65, 118, 0.18);
+  background: #ffffff;
+  color: #3e5b80;
+}
+
+.gate-logo-btn.is-active {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--gate-blue-grad);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(28, 101, 234, 0.1), 0 12px 24px rgba(26, 94, 224, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.gate-logo-btn:active {
+  transform: scale(0.95);
+}
+
+.gate-logo-btn:focus-visible {
+  outline: 2px solid var(--gate-focus);
+  outline-offset: 3px;
+}
+
+.gate-mode-note {
+  width: 100%;
+  margin-top: 9px;
+  color: #7a8ca4;
+  font-size: 10.5px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.gate-mode-note:empty {
+  display: none;
 }
 
 .gate-form {
@@ -547,7 +649,7 @@ body.auth-gate .ds-overlay {
   align-items: center;
   flex-direction: column;
   gap: 5px;
-  margin-top: clamp(26px, 4dvh, 42px);
+  margin-top: 16px;
 }
 
 .gate-legal-row {
@@ -648,6 +750,23 @@ body.auth-gate .ds-overlay {
 
 .gate-legal-link:active {
   opacity: 0.7;
+}
+
+.gate-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 52px, 330px);
+  margin: 14px auto 0;
+}
+
+#authGate[data-view="login"] #gateRegisterSubmit,
+#authGate[data-view="register"] #gateLoginSubmit {
+  display: none !important;
+}
+
+.gate-actions .gate-primary {
+  margin-top: 0;
 }
 
 .gate-agree-error {
@@ -822,10 +941,25 @@ body.auth-gate .ds-overlay {
     flex-basis: clamp(204px, 31dvh, 280px);
   }
 
-  .gate-method {
-    height: 46px;
+  .gate-dock {
+    padding-top: 12px;
   }
 
+  .gate-logo-row {
+    margin-top: 12px;
+  }
+
+  .gate-register-row {
+    margin-top: 8px;
+  }
+
+  .gate-legal {
+    margin-top: 12px;
+  }
+
+  .gate-actions {
+    margin-top: 10px;
+  }
 }
 
 @media (max-height: 620px) {
@@ -833,12 +967,20 @@ body.auth-gate .ds-overlay {
     flex-basis: clamp(150px, 27dvh, 210px);
   }
 
-  .gate-methods {
-    gap: 8px;
+  .gate-brand {
+    height: 28px;
+    padding-right: 18px;
+    padding-left: 18px;
+    font-size: 12px;
   }
 
-  .gate-method {
-    height: 44px;
+  .gate-brand img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .gate-dock {
+    padding-top: 8px;
   }
 
   .gate-form {
@@ -853,10 +995,41 @@ body.auth-gate .ds-overlay {
     height: 46px;
   }
 
+  .gate-logo-row {
+    gap: 22px;
+    margin-top: 10px;
+  }
+
+  .gate-logo-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .gate-logo-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .gate-mode-note {
+    margin-top: 6px;
+    font-size: 10px;
+  }
+
+  .gate-register-row {
+    margin-top: 6px;
+  }
+
+  .gate-legal {
+    margin-top: 10px;
+  }
+
+  .gate-actions {
+    margin-top: 10px;
+  }
+
   .gate-register-head {
     margin-bottom: 8px;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -866,8 +1039,7 @@ body.auth-gate .ds-overlay {
     animation: none;
   }
 
-  .gate-method,
-  .gate-method::before,
+  .gate-logo-btn,
   .gate-primary,
   .gate-input,
   .gate-input-icon {

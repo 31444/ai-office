@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Nexus"/>
 <meta name="theme-color" content="#f4f8ff"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev http://127.0.0.1:8787 http://localhost:8787; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/>
@@ -247,7 +247,7 @@ body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .insp
 </head>
 <body class="guest auth-gate">
 
-<div id="authGate" data-state="checking" data-view="login" data-method="none" role="dialog" aria-modal="true" aria-label="登录 Nexus">
+<div id="authGate" data-state="checking" data-view="login" data-method="email" role="dialog" aria-modal="true" aria-label="登录 Nexus">
   <svg class="gate-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="gi-wechat" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
@@ -304,104 +304,98 @@ body.guest .panel,body.guest #btnTopView,body.guest #btnInspect,body.guest .insp
   <div class="gate-veil" aria-hidden="true"></div>
 
   <div class="gate-shell" id="gateShell">
+    <div class="gate-brand" aria-label="Nexus AI">
+      <img src="./login-mark.png" alt="" aria-hidden="true"/>
+      <span>Nexus AI</span>
+    </div>
     <div class="gate-hero" id="gateHero" aria-hidden="true"></div>
     <div class="gate-checking" role="status">正在进入工作空间…</div>
 
-    <div class="gate-content" id="gateContent">
-      <div class="gate-login-view">
-        <div class="gate-methods" role="group" aria-label="登录方式">
-          <button type="button" class="gate-method" id="gateMethodWechat" aria-pressed="false" data-gate-method="wechat">
-            <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-wechat"></use></svg>
-            <span class="gate-method-label">微信登录</span>
-            <span class="gate-method-tag">即将上线</span>
-          </button>
-          <button type="button" class="gate-method" id="gateMethodPhone" aria-pressed="false" data-gate-method="phone">
-            <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-phone"></use></svg>
-            <span class="gate-method-label">手机登录</span>
-            <span class="gate-method-tag">即将上线</span>
-          </button>
-          <button type="button" class="gate-method" id="gateMethodEmail" aria-pressed="false" aria-controls="gatePanelEmail" aria-expanded="false" data-gate-method="email">
-            <svg class="gate-method-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
-            <span class="gate-method-label">邮箱登录</span>
-          </button>
-        </div>
-
-        <div class="gate-panels">
-          <div class="gate-panel gate-hidden" id="gatePanelEmail" data-gate-panel="email" role="region" aria-label="邮箱登录">
-            <form class="gate-form" id="gateLoginForm" novalidate autocomplete="on">
-              <div class="gate-field">
-                <div class="gate-input">
-                  <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
-                  <input id="gateEmail" name="gateEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="邮箱地址" aria-label="邮箱地址" enterkeyhint="next" maxlength="254"/>
-                </div>
-                <div class="gate-field-error" id="gateEmailError" role="alert"></div>
+    <div class="gate-dock" id="gateDock">
+      <div class="gate-content" id="gateContent">
+        <div class="gate-login-view">
+          <form class="gate-form" id="gateLoginForm" novalidate autocomplete="on">
+            <div class="gate-field">
+              <div class="gate-input">
+                <svg class="gate-input-icon" id="gateAccountIcon" aria-hidden="true"><use href="#gi-mail"></use></svg>
+                <input id="gateAccount" name="gateAccount" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="邮箱地址" aria-label="邮箱地址" enterkeyhint="next" maxlength="254"/>
               </div>
-              <div class="gate-field">
-                <div class="gate-input">
-                  <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-lock"></use></svg>
-                  <input id="gatePassword" name="gatePassword" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码" enterkeyhint="go" maxlength="128"/>
-                  <button type="button" class="gate-eye" data-gate-eye="gatePassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#gi-eye"></use></svg></button>
-                </div>
-                <div class="gate-field-error" id="gatePasswordError" role="alert"></div>
+              <div class="gate-field-error" id="gateAccountError" role="alert"></div>
+            </div>
+            <div class="gate-field">
+              <div class="gate-input">
+                <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-lock"></use></svg>
+                <input id="gatePassword" name="gatePassword" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码" enterkeyhint="go" maxlength="128"/>
+                <button type="button" class="gate-eye" data-gate-eye="gatePassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#gi-eye"></use></svg></button>
               </div>
-              <button class="gate-primary" type="submit" id="gateLoginSubmit">登录</button>
-              <div class="gate-form-error" id="gateLoginError" role="alert"></div>
-            </form>
+              <div class="gate-field-error" id="gatePasswordError" role="alert"></div>
+            </div>
+            <div class="gate-form-error" id="gateLoginError" role="alert"></div>
+          </form>
+          <div class="gate-logo-row" role="group" aria-label="选择登录方式">
+            <button type="button" class="gate-logo-btn" id="gateMethodWechat" data-gate-method="wechat" aria-pressed="false" aria-label="微信登录"><svg aria-hidden="true"><use href="#gi-wechat"></use></svg></button>
+            <button type="button" class="gate-logo-btn" id="gateMethodPhone" data-gate-method="phone" aria-pressed="false" aria-label="手机登录"><svg aria-hidden="true"><use href="#gi-phone"></use></svg></button>
+            <button type="button" class="gate-logo-btn is-active" id="gateMethodEmail" data-gate-method="email" aria-pressed="true" aria-label="邮箱登录"><svg aria-hidden="true"><use href="#gi-mail"></use></svg></button>
           </div>
+          <div class="gate-mode-note" id="gateModeNote" role="status"></div>
+          <div class="gate-switch-row gate-register-row"><button type="button" class="gate-link" id="gateGoRegister">注册</button></div>
         </div>
-        <div class="gate-switch-row gate-register-row"><button type="button" class="gate-link" id="gateGoRegister">注册</button></div>
+
+        <div class="gate-register-view">
+          <div class="gate-register-head">
+            <h2>创建账号</h2>
+            <button type="button" class="gate-link" id="gateBackToLogin">返回登录</button>
+          </div>
+          <form class="gate-form" id="gateRegisterForm" novalidate autocomplete="on">
+            <div class="gate-field">
+              <div class="gate-input">
+                <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
+                <input id="gateRegEmail" name="gateRegEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="邮箱地址" aria-label="邮箱地址" enterkeyhint="next" maxlength="254"/>
+              </div>
+              <div class="gate-field-error" id="gateRegEmailError" role="alert"></div>
+            </div>
+            <div class="gate-field">
+              <div class="gate-input">
+                <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-user"></use></svg>
+                <input id="gateRegName" name="gateRegName" type="text" autocomplete="nickname" placeholder="昵称（选填）" aria-label="昵称（选填）" enterkeyhint="next" maxlength="32"/>
+              </div>
+              <div class="gate-field-error" id="gateRegNameError" role="alert"></div>
+            </div>
+            <div class="gate-field">
+              <div class="gate-input">
+                <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-lock"></use></svg>
+                <input id="gateRegPassword" name="gateRegPassword" type="password" autocomplete="new-password" placeholder="设置密码（至少 10 位）" aria-label="设置密码（至少 10 位）" enterkeyhint="next" maxlength="128"/>
+                <button type="button" class="gate-eye" data-gate-eye="gateRegPassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#gi-eye"></use></svg></button>
+              </div>
+              <div class="gate-field-error" id="gateRegPasswordError" role="alert"></div>
+            </div>
+            <div class="gate-field">
+              <div class="gate-input">
+                <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-key"></use></svg>
+                <input id="gateRegInvite" name="gateRegInvite" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="内测邀请码" aria-label="内测邀请码" enterkeyhint="go" maxlength="128"/>
+              </div>
+              <div class="gate-field-error" id="gateRegInviteError" role="alert"></div>
+            </div>
+            <div class="gate-form-error" id="gateRegisterError" role="alert"></div>
+          </form>
+        </div>
       </div>
 
-      <div class="gate-register-view">
-        <div class="gate-register-head">
-          <h2>创建账号</h2>
-          <button type="button" class="gate-link" id="gateBackToLogin">返回登录</button>
+      <div class="gate-legal">
+        <div class="gate-legal-row" id="gateLegalRow">
+          <label class="gate-agree-hit" for="gateAgree">
+            <input type="checkbox" class="gate-agree-input" id="gateAgree" aria-label="我已阅读并同意用户协议和隐私政策"/>
+            <span class="gate-agree-box" aria-hidden="true"></span>
+          </label>
+          <div class="gate-legal-text" id="gateLegalText">我已阅读并同意<button type="button" class="gate-legal-link" data-gate-legal="terms">《用户协议》</button>与<button type="button" class="gate-legal-link" data-gate-legal="privacy">《隐私政策》</button></div>
         </div>
-        <form class="gate-form" id="gateRegisterForm" novalidate autocomplete="on">
-          <div class="gate-field">
-            <div class="gate-input">
-              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-mail"></use></svg>
-              <input id="gateRegEmail" name="gateRegEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="邮箱地址" aria-label="邮箱地址" enterkeyhint="next" maxlength="254"/>
-            </div>
-            <div class="gate-field-error" id="gateRegEmailError" role="alert"></div>
-          </div>
-          <div class="gate-field">
-            <div class="gate-input">
-              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-user"></use></svg>
-              <input id="gateRegName" name="gateRegName" type="text" autocomplete="nickname" placeholder="昵称（选填）" aria-label="昵称（选填）" enterkeyhint="next" maxlength="32"/>
-            </div>
-            <div class="gate-field-error" id="gateRegNameError" role="alert"></div>
-          </div>
-          <div class="gate-field">
-            <div class="gate-input">
-              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-lock"></use></svg>
-              <input id="gateRegPassword" name="gateRegPassword" type="password" autocomplete="new-password" placeholder="设置密码（至少 10 位）" aria-label="设置密码（至少 10 位）" enterkeyhint="next" maxlength="128"/>
-              <button type="button" class="gate-eye" data-gate-eye="gateRegPassword" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true"><use href="#gi-eye"></use></svg></button>
-            </div>
-            <div class="gate-field-error" id="gateRegPasswordError" role="alert"></div>
-          </div>
-          <div class="gate-field">
-            <div class="gate-input">
-              <svg class="gate-input-icon" aria-hidden="true"><use href="#gi-key"></use></svg>
-              <input id="gateRegInvite" name="gateRegInvite" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="内测邀请码" aria-label="内测邀请码" enterkeyhint="go" maxlength="128"/>
-            </div>
-            <div class="gate-field-error" id="gateRegInviteError" role="alert"></div>
-          </div>
-          <button class="gate-primary" type="submit" id="gateRegisterSubmit">创建账号</button>
-          <div class="gate-form-error" id="gateRegisterError" role="alert"></div>
-        </form>
+        <div class="gate-agree-error" id="gateAgreeError" role="alert"></div>
       </div>
-    </div>
 
-    <div class="gate-legal">
-      <div class="gate-legal-row" id="gateLegalRow">
-        <label class="gate-agree-hit" for="gateAgree">
-          <input type="checkbox" class="gate-agree-input" id="gateAgree" aria-label="我已阅读并同意用户协议和隐私政策"/>
-          <span class="gate-agree-box" aria-hidden="true"></span>
-        </label>
-        <div class="gate-legal-text" id="gateLegalText">我已阅读并同意<button type="button" class="gate-legal-link" data-gate-legal="terms">《用户协议》</button>与<button type="button" class="gate-legal-link" data-gate-legal="privacy">《隐私政策》</button></div>
+      <div class="gate-actions">
+        <button class="gate-primary" type="submit" form="gateLoginForm" id="gateLoginSubmit">登录</button>
+        <button class="gate-primary" type="submit" form="gateRegisterForm" id="gateRegisterSubmit">创建账号</button>
       </div>
-      <div class="gate-agree-error" id="gateAgreeError" role="alert"></div>
     </div>
   </div>
 
@@ -1577,7 +1571,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   var AUTH={token:null,user:null,usage:null,loading:false};
   var pendingAuthAction=null;
   var authMode='login';
-  var gateView='login',gateMethod='',gateBusy=false,gateDocTrigger=null;
+  var gateView='login',gateMethod='email',gateBusy=false,gateDocTrigger=null;
   var authModal=null,authTitle=null,authSub=null,loginForm=null,registerForm=null,authError=null,loginSubmit=null,registerSubmit=null;
   var DS={messages:[],busy:false,error:'',epoch:0};
   var dsOverlay=null,dsMessages=null,dsInput=null,dsSend=null,dsUsage=null,dsModel=null,dsNew=null,dsClose=null;
@@ -1777,12 +1771,25 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
 
   /* ======================= 月白极简登录门 ======================= */
   var GATE_FIELD_ERRORS={
-    gateEmail:'gateEmailError',
+    gateAccount:'gateAccountError',
     gatePassword:'gatePasswordError',
     gateRegEmail:'gateRegEmailError',
     gateRegName:'gateRegNameError',
     gateRegPassword:'gateRegPasswordError',
     gateRegInvite:'gateRegInviteError'
+  };
+  var GATE_METHOD_CONFIG={
+    email:{
+      placeholder:'邮箱地址',type:'email',inputmode:'email',autocomplete:'email',maxlength:'254',icon:'#gi-mail',note:''
+    },
+    phone:{
+      placeholder:'手机号',type:'tel',inputmode:'tel',autocomplete:'tel',maxlength:'30',icon:'#gi-phone',
+      note:'手机登录即将上线，暂时请使用邮箱登录。'
+    },
+    wechat:{
+      placeholder:'微信号',type:'text',inputmode:'text',autocomplete:'username',maxlength:'64',icon:'#gi-wechat',
+      note:'微信登录即将上线，暂时请使用邮箱登录。'
+    }
   };
 
   function focusGateControl(el){
@@ -1812,7 +1819,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
   }
 
   function clearGateErrors(){
-    ['gateEmailError','gatePasswordError','gateLoginError','gateRegEmailError','gateRegNameError','gateRegPasswordError','gateRegInviteError','gateRegisterError'].forEach(function(id){
+    ['gateAccountError','gatePasswordError','gateLoginError','gateRegEmailError','gateRegNameError','gateRegPasswordError','gateRegInviteError','gateRegisterError'].forEach(function(id){
       var el=document.getElementById(id);
       if(el)el.textContent='';
     });
@@ -1821,47 +1828,79 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     gateAgreeError('');
   }
 
+  function updateGateActionButtons(){
+    var loginBtn=document.getElementById('gateLoginSubmit');
+    var regBtn=document.getElementById('gateRegisterSubmit');
+    if(loginBtn)loginBtn.disabled=gateBusy||gateMethod!=='email';
+    if(regBtn)regBtn.disabled=gateBusy;
+  }
+
   function setGateBusy(busy,mode){
     gateBusy=!!busy;
     var loginBtn=document.getElementById('gateLoginSubmit');
     var regBtn=document.getElementById('gateRegisterSubmit');
-    if(loginBtn){loginBtn.disabled=!!busy;loginBtn.textContent=(busy&&mode==='login')?'登录中…':'登录';}
-    if(regBtn){regBtn.disabled=!!busy;regBtn.textContent=(busy&&mode==='register')?'创建账号中…':'创建账号';}
+    if(loginBtn)loginBtn.textContent=(busy&&mode==='login')?'登录中…':'登录';
+    if(regBtn)regBtn.textContent=(busy&&mode==='register')?'创建账号中…':'创建账号';
+    updateGateActionButtons();
   }
 
-  function selectGateMethod(method,focusEmail){
+  function selectGateMethod(method,focusAccount){
     var gate=document.getElementById('authGate');
     if(!gate||gateBusy)return;
-    if(method!=='wechat'&&method!=='phone'&&method!=='email')method='';
+    if(method!=='wechat'&&method!=='phone')method='email';
+    var changed=gateMethod!==method;
     gateMethod=method;
-    gate.setAttribute('data-method',method||'none');
+    gate.setAttribute('data-method',method);
     var buttons=gate.querySelectorAll('[data-gate-method]');
     Array.prototype.forEach.call(buttons,function(btn){
       var active=btn.getAttribute('data-gate-method')===method;
       btn.classList.toggle('is-active',active);
       btn.setAttribute('aria-pressed',active?'true':'false');
-      if(btn.getAttribute('data-gate-method')==='email')btn.setAttribute('aria-expanded',active?'true':'false');
     });
-    var panel=document.getElementById('gatePanelEmail');
-    if(panel)panel.classList.toggle('gate-hidden',method!=='email');
-    ['gateEmailError','gatePasswordError','gateLoginError'].forEach(function(id){
+    var config=GATE_METHOD_CONFIG[method];
+    var account=document.getElementById('gateAccount');
+    var note=document.getElementById('gateModeNote');
+    if(account&&config){
+      var wasFocused=document.activeElement===account;
+      account.setAttribute('type',config.type);
+      account.setAttribute('inputmode',config.inputmode);
+      account.setAttribute('autocomplete',config.autocomplete);
+      account.setAttribute('maxlength',config.maxlength);
+      account.setAttribute('placeholder',config.placeholder);
+      account.setAttribute('aria-label',config.placeholder);
+      account.setAttribute('autocapitalize',method==='email'?'none':'sentences');
+      account.setAttribute('spellcheck',method==='email'?'false':'true');
+      var icon=document.querySelector('#gateAccountIcon use');
+      if(icon)icon.setAttribute('href',config.icon);
+      if(wasFocused)focusGateControl(account);
+    }
+    if(note)note.textContent=config?config.note:'';
+    ['gateAccountError','gatePasswordError','gateLoginError'].forEach(function(id){
       var el=document.getElementById(id);
       if(el)el.textContent='';
     });
-    ['gateEmail','gatePassword'].forEach(function(id){
-      var input=document.getElementById(id);
-      if(input){var wrap=input.closest('.gate-input');if(wrap)wrap.classList.remove('has-error');}
-    });
+    var accountWrap=account&&account.closest('.gate-input');
+    if(accountWrap)accountWrap.classList.remove('has-error');
+    var pass=document.getElementById('gatePassword');
+    if(pass){
+      var passWrap=pass.closest('.gate-input');
+      if(passWrap)passWrap.classList.remove('has-error');
+    }
     gateAgreeError('');
-    if(method==='email'&&focusEmail){
-      setTimeout(function(){focusGateControl(document.getElementById('gateEmail'));},60);
+    if(changed){
+      if(account)account.value='';
+      if(pass)pass.value='';
+      resetGatePasswordVisibility();
+    }
+    updateGateActionButtons();
+    if(focusAccount&&method==='email'){
+      setTimeout(function(){focusGateControl(account);},60);
     }
   }
 
   function focusGateActiveInput(){
     if(gateView==='register'){focusGateControl(document.getElementById('gateRegEmail'));return;}
-    if(gateMethod==='email')focusGateControl(document.getElementById('gateEmail'));
-    else{var btn=document.getElementById('gateMethod'+(gateMethod?gateMethod.charAt(0).toUpperCase()+gateMethod.slice(1):'Email'));if(btn)focusGateControl(btn);}
+    focusGateControl(document.getElementById('gateAccount'));
   }
 
   function setGateView(view,focusAfter){
@@ -1871,7 +1910,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     gate.setAttribute('data-view',gateView);
     closeGateDoc(false);
     clearGateErrors();
-    if(gateView==='login')selectGateMethod(gateMethod||'',false);
+    if(gateView==='login')selectGateMethod(gateMethod||'email',false);
     if(window.NexusLoginFx&&window.NexusLoginFx.refresh){
       setTimeout(function(){window.NexusLoginFx.refresh();},0);
     }
@@ -1904,24 +1943,25 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
     resetGatePasswordVisibility();
     clearGateErrors();
     gateView='login';
-    gateMethod='';
+    gateMethod='email';
     gate.setAttribute('data-view','login');
-    gate.setAttribute('data-method','none');
-    selectGateMethod('',false);
+    gate.setAttribute('data-method','email');
+    selectGateMethod('email',false);
   }
 
   function submitGateLogin(){
     if(gateBusy)return;
+    if(gateMethod!=='email')return;
     clearGateErrors();
-    var emailEl=document.getElementById('gateEmail'),passEl=document.getElementById('gatePassword'),agreeEl=document.getElementById('gateAgree');
+    var emailEl=document.getElementById('gateAccount'),passEl=document.getElementById('gatePassword'),agreeEl=document.getElementById('gateAgree');
     if(!emailEl||!passEl||!agreeEl)return;
     var email=emailEl.value.trim(),pass=passEl.value;
     var firstInvalid=null;
     if(!email){
-      gateInputError(emailEl,'gateEmailError','请输入邮箱地址');
+      gateInputError(emailEl,'gateAccountError','请输入邮箱地址');
       firstInvalid=firstInvalid||emailEl;
     }else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254){
-      gateInputError(emailEl,'gateEmailError','请输入有效的邮箱地址');
+      gateInputError(emailEl,'gateAccountError','请输入有效的邮箱地址');
       firstInvalid=firstInvalid||emailEl;
     }
     if(!pass){
@@ -2050,7 +2090,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
       btn.addEventListener('click',function(){
         if(gateBusy)return;
         var method=btn.getAttribute('data-gate-method');
-        selectGateMethod(method,method==='email');
+        selectGateMethod(method,false);
       });
     });
     var goRegister=document.getElementById('gateGoRegister');
@@ -2101,7 +2141,7 @@ window.addEventListener('resize',resize);window.__refreshLinks=function(){setTim
       if(d&&d.classList.contains('show')){e.preventDefault();e.stopPropagation();closeGateDoc(true);}
     });
     resetGatePasswordVisibility();
-    selectGateMethod('',false);
+    selectGateMethod('email',false);
   }
 
   function syncLoginGate(){
